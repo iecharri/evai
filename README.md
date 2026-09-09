@@ -2,7 +2,17 @@
 
 Web-based educational platform developed in PHP/MySQL. Supports management of students, teachers, subjects, forums, chat, quizzes, grades, calendar and more.
 
-Public demo: [evai2.org](https://evai2.org)
+Public demo: [evai2.net](https://evai2.net)
+
+---
+
+## License
+
+EVAi is distributed under the terms of the
+GNU General Public License v3.0 (GPL-3.0).
+
+Copyright © 2000-2026 Inmaculada Echarri San Adrián
+Copyright © 2000-2026 Antonio Grandío Botella
 
 ---
 
