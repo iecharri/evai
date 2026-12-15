@@ -1,7 +1,5 @@
--- EVAi: estructura actual (/local) con datos semilla limpios.
--- Usuario inicial: agrandio / 12345678. Cambiar la contraseña en el primer acceso.
--- No contiene datos de producción salvo la ficha semilla histórica del administrador,
--- con teléfono y código postal sustituidos por valores genéricos.
+-- EVAi: estructura y datos semilla.
+-- Usuario inicial: agrandio / 12345678.
 
 /*M!999999\- enable the sandbox mode */ 
 
