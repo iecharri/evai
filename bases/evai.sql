@@ -1,32 +1,23 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1deb3
--- https://www.phpmyadmin.net/
---
--- Servidor: localhost:3306
--- Tiempo de generación: 16-07-2025 a las 11:51:22
--- Versión del servidor: 10.11.13-MariaDB-0ubuntu0.24.04.1
--- Versión de PHP: 8.3.6
+-- EVAi: estructura actual (/local) con datos semilla limpios.
+-- Usuario inicial: agrandio / 12345678. Cambiar la contraseña en el primer acceso.
+-- No contiene datos de producción salvo la ficha semilla histórica del administrador,
+-- con teléfono y código postal sustituidos por valores genéricos.
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
+/*M!999999\- enable the sandbox mode */ 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
-
---
--- Base de datos: `evai`
---
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `alumasiano`
---
-
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+DROP TABLE IF EXISTS `alumasiano`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `alumasiano` (
   `id` int(10) NOT NULL DEFAULT 0,
   `asigna` varchar(15) NOT NULL DEFAULT '',
@@ -79,17 +70,18 @@ CREATE TABLE `alumasiano` (
   `eval` decimal(4,2) NOT NULL,
   `total` decimal(4,2) NOT NULL DEFAULT 0.00,
   `aprobado` char(1) NOT NULL DEFAULT '',
-  `disponible` int(1) NOT NULL
+  `disponible` int(1) NOT NULL,
+  PRIMARY KEY (`id`,`asigna`,`curso`),
+  KEY `id` (`id`),
+  KEY `cursoasignagrupo` (`curso`,`asigna`,`grupo`),
+  KEY `idx_alumasiano_id` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `asignatprof`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `asignatprof`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `asignatprof` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `area` varchar(4) NOT NULL,
   `usuid` int(10) NOT NULL DEFAULT 0,
   `asigna` varchar(15) NOT NULL,
@@ -104,30 +96,34 @@ CREATE TABLE `asignatprof` (
   `cs` decimal(5,2) NOT NULL,
   `ctu` decimal(5,2) NOT NULL,
   `ce` decimal(5,2) NOT NULL,
-  `disponible` int(1) NOT NULL
+  `disponible` int(1) NOT NULL,
+  PRIMARY KEY (`curso`,`asigna`,`grupo`,`usuid`),
+  UNIQUE KEY `id` (`id`),
+  KEY `cursoareausuid` (`curso`,`area`,`usuid`),
+  KEY `cursoasignaarea` (`curso`,`asigna`,`area`),
+  KEY `cursoasignagrupo` (`curso`,`asigna`,`grupo`),
+  KEY `usuid` (`usuid`),
+  KEY `asigna` (`asigna`),
+  KEY `grupo` (`grupo`),
+  CONSTRAINT `asignatprof_ibfk_3` FOREIGN KEY (`usuid`) REFERENCES `usuarios` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `asistencia`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `asistencia`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `asistencia` (
   `usuid` varchar(10) NOT NULL DEFAULT '',
   `asigna` varchar(15) NOT NULL DEFAULT '',
   `curso` varchar(4) NOT NULL DEFAULT '',
   `grupo` char(1) NOT NULL DEFAULT '',
   `asistencia` char(1) NOT NULL DEFAULT '',
-  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'
+  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  PRIMARY KEY (`usuid`,`asigna`,`curso`,`grupo`,`fecha`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `atencion`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `atencion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `atencion` (
   `atencion` char(255) NOT NULL DEFAULT '',
   `hablamerlin` char(255) NOT NULL DEFAULT '',
@@ -149,86 +145,32 @@ CREATE TABLE `atencion` (
   `ayuda1` varchar(255) NOT NULL,
   `ayuda2` varchar(255) NOT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `atencion`
---
-
-INSERT INTO `atencion` (`atencion`, `hablamerlin`, `vernotas`, `numvinc`, `vincmail`, `path`, `ftppath`, `adminid`, `fichasemana`, `fechafichasemana`, `altalibre`, `fechaforgen`, `cuestionario`, `espeak`, `espeakdir`, `espeakdef`, `superadmins`, `ayuda1`, `ayuda2`) VALUES
-('', '', 0, 0, '0000-00-00', '', '', 1, 0, '2025-07-16', 1, '0000-00-00', 'cuestionario_ppal', 'c:\\espeak\\command_line\\espeak.exe', 'c:\\espeak\\command_line\\espeak.exe ', '-v mb-vz1 -s150 -p50', '*1*', '', '');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `bancot1`
---
-
-CREATE TABLE `bancot1` (
-  `bancoid` int(10) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `activo` int(1) NOT NULL,
-  `competencia` varchar(255) NOT NULL,
-  `tiempo` time NOT NULL,
-  `fecha` date NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `bancot2`
---
-
-CREATE TABLE `bancot2` (
-  `bancoid` int(10) NOT NULL,
-  `usurecibe` int(10) NOT NULL,
-  `aceptado` date NOT NULL,
-  `fecha` date NOT NULL,
-  `tiempo` time NOT NULL,
-  `satisfac` int(2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `boletin`
---
-
-CREATE TABLE `boletin` (
-  `id` int(4) NOT NULL,
-  `fecha` date NOT NULL DEFAULT '0000-00-00',
-  `html` longtext NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `b_autores`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `b_autores`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `b_autores` (
-  `cod` int(10) NOT NULL,
-  `autor` varchar(255) DEFAULT NULL
+  `cod` int(10) NOT NULL AUTO_INCREMENT,
+  `autor` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`cod`),
+  UNIQUE KEY `autttores_idx1` (`cod`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `b_editoriales`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `b_editoriales`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `b_editoriales` (
-  `cod` int(10) NOT NULL,
-  `editorial` varchar(255) DEFAULT NULL
+  `cod` int(10) NOT NULL AUTO_INCREMENT,
+  `editorial` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`cod`),
+  UNIQUE KEY `cod` (`cod`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `b_material`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `b_material`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `b_material` (
-  `cod` int(10) NOT NULL,
+  `cod` int(10) NOT NULL AUTO_INCREMENT,
   `tipo` char(1) NOT NULL DEFAULT '',
   `CAS_` double DEFAULT NULL,
   `ano` int(4) DEFAULT NULL,
@@ -247,17 +189,15 @@ CREATE TABLE `b_material` (
   `id` int(10) NOT NULL DEFAULT 0,
   `asigna` varchar(15) NOT NULL,
   `proyecto` varchar(255) NOT NULL DEFAULT '',
-  `citasclave` varchar(255) NOT NULL DEFAULT ''
+  `citasclave` varchar(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`cod`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `b_submaterial`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `b_submaterial`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `b_submaterial` (
-  `cod` int(10) NOT NULL,
+  `cod` int(10) NOT NULL AUTO_INCREMENT,
   `tipo` char(1) NOT NULL DEFAULT '',
   `codmaterial` int(10) NOT NULL DEFAULT 0,
   `CAS_` double DEFAULT NULL,
@@ -283,32 +223,66 @@ CREATE TABLE `b_submaterial` (
   `implicaciones` mediumtext NOT NULL,
   `queaporta` mediumtext NOT NULL,
   `proyecto` varchar(255) NOT NULL DEFAULT '',
-  `citasclave` mediumtext NOT NULL
+  `citasclave` mediumtext NOT NULL,
+  PRIMARY KEY (`cod`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `carpprofcoment`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `bancot1`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bancot1` (
+  `bancoid` int(10) NOT NULL AUTO_INCREMENT,
+  `usuid` int(10) NOT NULL,
+  `activo` int(1) NOT NULL,
+  `competencia` varchar(255) NOT NULL,
+  `tiempo` time NOT NULL,
+  `fecha` date NOT NULL,
+  PRIMARY KEY (`bancoid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `bancot2`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bancot2` (
+  `bancoid` int(10) NOT NULL,
+  `usurecibe` int(10) NOT NULL,
+  `aceptado` date NOT NULL,
+  `fecha` date NOT NULL,
+  `tiempo` time NOT NULL,
+  `satisfac` int(2) NOT NULL,
+  KEY `bancoid` (`bancoid`),
+  CONSTRAINT `bancot2_ibfk_1` FOREIGN KEY (`bancoid`) REFERENCES `bancot1` (`bancoid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `boletin`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `boletin` (
+  `id` int(4) NOT NULL AUTO_INCREMENT,
+  `fecha` date NOT NULL DEFAULT '0000-00-00',
+  `html` longtext NOT NULL,
+  UNIQUE KEY `id_2` (`id`),
+  KEY `id` (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `carpprofcoment`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `carpprofcoment` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `fecha` datetime NOT NULL,
   `deid` int(10) NOT NULL,
   `paraid` int(10) NOT NULL,
   `carpeta` varchar(255) NOT NULL,
-  `comentario` longtext NOT NULL
+  `comentario` longtext NOT NULL,
+  UNIQUE KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `carpprofregactivi`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `carpprofregactivi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `carpprofregactivi` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `usuid` int(10) NOT NULL,
   `accion` varchar(50) NOT NULL,
   `exito` tinyint(1) NOT NULL,
@@ -318,47 +292,41 @@ CREATE TABLE `carpprofregactivi` (
   `fichero2` varchar(255) NOT NULL,
   `tipo` varchar(255) NOT NULL,
   `size` int(12) NOT NULL,
-  `fecha` datetime NOT NULL
+  `fecha` datetime NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `chat`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chat`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `chat` (
   `asigna` varchar(30) NOT NULL,
   `usuid` int(10) NOT NULL DEFAULT 0,
   `fecha` datetime DEFAULT NULL,
   `fechaentra` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   `r_usu` int(1) NOT NULL DEFAULT 0,
-  `r_txt` int(1) NOT NULL DEFAULT 0
+  `r_txt` int(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`usuid`,`asigna`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `chatlista`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chatlista`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `chatlista` (
-  `n` int(10) NOT NULL,
+  `n` int(10) NOT NULL AUTO_INCREMENT,
   `asigna` varchar(30) NOT NULL,
   `usuid` int(10) NOT NULL DEFAULT 0,
   `parausuid` int(10) NOT NULL DEFAULT 0,
   `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `texto` varchar(255) NOT NULL DEFAULT ''
+  `texto` varchar(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`n`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `clasesgrab`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `clasesgrab`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `clasesgrab` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `codtit` varchar(5) NOT NULL DEFAULT '',
   `codasign` varchar(15) NOT NULL,
   `curso` varchar(4) NOT NULL DEFAULT '',
@@ -367,15 +335,14 @@ CREATE TABLE `clasesgrab` (
   `video` varchar(255) NOT NULL DEFAULT '',
   `comentario` varchar(255) NOT NULL DEFAULT '',
   `autor` int(10) NOT NULL DEFAULT 0,
-  `link` varchar(255) NOT NULL
+  `link` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `autor` (`autor`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `clientes`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `clientes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `clientes` (
   `dni` int(11) NOT NULL,
   `cliente` char(50) DEFAULT NULL,
@@ -383,32 +350,28 @@ CREATE TABLE `clientes` (
   `ciudad` char(20) DEFAULT NULL,
   `codpost` int(11) DEFAULT NULL,
   `telefono` char(10) DEFAULT NULL,
-  `letradni` char(1) DEFAULT NULL
+  `letradni` char(1) DEFAULT NULL,
+  UNIQUE KEY `dni` (`dni`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `control`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `control`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `control` (
-  `id` int(20) NOT NULL,
+  `id` int(20) NOT NULL AUTO_INCREMENT,
   `datetime` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `usuid` int(10) NOT NULL,
   `php` varchar(50) NOT NULL,
   `get` varchar(255) NOT NULL,
-  `post` varchar(255) NOT NULL
+  `post` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `convenios`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `convenios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `convenios` (
-  `n` int(10) NOT NULL,
+  `n` int(10) NOT NULL AUTO_INCREMENT,
   `visible` int(1) NOT NULL,
   `asigna` varchar(15) NOT NULL,
   `curso` varchar(4) NOT NULL,
@@ -443,17 +406,58 @@ CREATE TABLE `convenios` (
   `recuestudiante` varchar(100) NOT NULL,
   `insercionpost` varchar(100) NOT NULL,
   `obs` longtext NOT NULL,
-  `apuntados` longtext NOT NULL
+  `apuntados` longtext NOT NULL,
+  `ofertado` int(1) NOT NULL,
+  PRIMARY KEY (`n`),
+  KEY `entidad` (`entidad`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `conventid`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `convenios_cop`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `convenios_cop` (
+  `n` int(10) NOT NULL AUTO_INCREMENT,
+  `visible` int(1) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(4) NOT NULL,
+  `entidad` int(10) NOT NULL,
+  `responom` int(10) NOT NULL,
+  `respocargo` varchar(100) NOT NULL,
+  `respodep` varchar(100) NOT NULL,
+  `supervinom` int(10) NOT NULL,
+  `supervicargo` varchar(100) NOT NULL,
+  `supervidep` varchar(100) NOT NULL,
+  `tutornom` int(10) NOT NULL,
+  `tutorcargo` varchar(100) NOT NULL,
+  `tutordep` varchar(100) NOT NULL,
+  `plazadescrip` longtext NOT NULL,
+  `plazatitreque` varchar(100) NOT NULL,
+  `plazaidiomas` varchar(100) NOT NULL,
+  `plazaotros` longtext NOT NULL,
+  `localizplaza` varchar(100) NOT NULL,
+  `numplazas` varchar(100) NOT NULL,
+  `tipplaza` varchar(50) NOT NULL,
+  `mesini` varchar(100) NOT NULL,
+  `desarrpract` varchar(100) NOT NULL,
+  `horario` varchar(100) NOT NULL,
+  `ayudaec` varchar(100) NOT NULL,
+  `ayudacanti` varchar(100) NOT NULL,
+  `ayudatipo` varchar(100) NOT NULL,
+  `alojamiento` varchar(100) NOT NULL,
+  `recuestudiante` varchar(100) NOT NULL,
+  `insercionpost` varchar(100) NOT NULL,
+  `obs` longtext NOT NULL,
+  `apuntados` longtext NOT NULL,
+  PRIMARY KEY (`n`),
+  KEY `entidad` (`entidad`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `conventid`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `conventid` (
-  `n` int(10) NOT NULL,
+  `n` int(10) NOT NULL AUTO_INCREMENT,
   `pais` varchar(50) NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `cif` varchar(255) NOT NULL,
@@ -469,94 +473,86 @@ CREATE TABLE `conventid` (
   `tf` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
   `web` varchar(100) NOT NULL,
+  `contrasena` varchar(15) NOT NULL,
   `responom1` int(10) NOT NULL,
   `respocargo1` varchar(100) NOT NULL,
   `respodep1` varchar(100) NOT NULL,
-  `contrasena` varchar(15) NOT NULL
+  PRIMARY KEY (`n`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `convsolicitudes`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `convsolicitudes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `convsolicitudes` (
   `convenio` int(10) NOT NULL,
   `alumno` int(10) NOT NULL,
   `preferencia` int(1) NOT NULL,
   `aceptada` int(1) NOT NULL,
-  `tutorid` int(10) NOT NULL
+  `tutorid` int(10) NOT NULL,
+  PRIMARY KEY (`convenio`,`alumno`),
+  KEY `alumno` (`alumno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `convtitul`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `convtitul`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `convtitul` (
-  `n` int(3) NOT NULL,
-  `titulacion` varchar(255) NOT NULL
+  `n` int(3) NOT NULL AUTO_INCREMENT,
+  `titulacion` varchar(255) NOT NULL,
+  PRIMARY KEY (`n`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `cuentas`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cuentas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cuentas` (
-  `row_id` int(11) NOT NULL,
+  `row_id` int(11) NOT NULL AUTO_INCREMENT,
   `cuenta` int(11) NOT NULL,
   `descripcio` char(255) DEFAULT NULL,
   `subgrupo` int(11) DEFAULT NULL,
   `sdo3cd` double DEFAULT NULL,
   `sdo3ca` double DEFAULT NULL,
   `sdebe` double NOT NULL,
-  `shaber` double NOT NULL
+  `shaber` double NOT NULL,
+  PRIMARY KEY (`row_id`),
+  UNIQUE KEY `cuenta` (`cuenta`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `cuentas4`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cuentas4`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cuentas4` (
-  `row_id` int(11) NOT NULL,
+  `row_id` int(11) NOT NULL AUTO_INCREMENT,
   `cuenta` int(11) NOT NULL,
   `descripcio` char(255) DEFAULT NULL,
   `cuenta3` int(11) DEFAULT NULL,
   `sdo4d` double DEFAULT NULL,
   `sdo4h` double DEFAULT NULL,
   `sdebe` double NOT NULL,
-  `shaber` double NOT NULL
+  `shaber` double NOT NULL,
+  PRIMARY KEY (`row_id`),
+  UNIQUE KEY `cuenta` (`cuenta`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `cuentas5`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cuentas5`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cuentas5` (
-  `row_id` int(11) NOT NULL,
+  `row_id` int(11) NOT NULL AUTO_INCREMENT,
   `cuenta` int(11) NOT NULL,
   `descripcio` char(255) DEFAULT NULL,
   `cuenta4` int(11) DEFAULT NULL,
   `sdo5d` double DEFAULT NULL,
   `sdo5h` double DEFAULT NULL,
   `sdebe` double NOT NULL,
-  `shaber` double NOT NULL
+  `shaber` double NOT NULL,
+  PRIMARY KEY (`row_id`),
+  UNIQUE KEY `cuenta` (`cuenta`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `cursasigru`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cursasigru`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cursasigru` (
   `asigna` varchar(15) NOT NULL,
   `curso` varchar(4) NOT NULL DEFAULT '0',
@@ -602,34 +598,36 @@ CREATE TABLE `cursasigru` (
   `estadisf1` date NOT NULL,
   `estadisf2` date NOT NULL,
   `video` longtext NOT NULL,
-  `vidtxt` varchar(255) NOT NULL
+  `vidtxt` varchar(255) NOT NULL,
+  PRIMARY KEY (`curso`,`asigna`,`grupo`),
+  KEY `asigna` (`asigna`),
+  KEY `curso` (`curso`),
+  KEY `grupo` (`grupo`),
+  KEY `idx_cursasigru_acg` (`asigna`,`curso`,`grupo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `cursoareagrupoa`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cursoareagrupoa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cursoareagrupoa` (
   `grupoa` int(4) NOT NULL,
   `texto` varchar(50) NOT NULL,
   `respons` int(10) NOT NULL,
   `area` varchar(4) NOT NULL,
-  `curso` varchar(4) NOT NULL
+  `curso` varchar(4) NOT NULL,
+  PRIMARY KEY (`curso`,`area`,`grupoa`),
+  KEY `area` (`area`),
+  KEY `respons` (`respons`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `empresa`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `empresa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `empresa` (
   `nombre` char(50) NOT NULL,
   `domicilio` char(30) NOT NULL,
   `localidad` char(20) NOT NULL,
-  `cp` int(5) UNSIGNED NOT NULL DEFAULT 0,
+  `cp` int(5) unsigned NOT NULL DEFAULT 0,
   `campo1` tinyint(4) NOT NULL DEFAULT 0,
   `campo2` tinyint(4) NOT NULL DEFAULT 0,
   `ultfecha` date NOT NULL DEFAULT '0000-00-00',
@@ -644,15 +642,12 @@ CREATE TABLE `empresa` (
   `actualizaciones` int(1) NOT NULL,
   `bloq` int(1) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `enviospor`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `enviospor`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `enviospor` (
-  `n` int(15) NOT NULL,
+  `n` int(15) NOT NULL AUTO_INCREMENT,
   `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   `deidn` varchar(255) NOT NULL DEFAULT '0',
   `deid` int(10) NOT NULL DEFAULT 0,
@@ -660,94 +655,58 @@ CREATE TABLE `enviospor` (
   `tipo` varchar(4) NOT NULL DEFAULT '',
   `mensaje1` longtext NOT NULL,
   `mensaje2` longtext NOT NULL,
-  `exito` int(1) NOT NULL DEFAULT 0
+  `exito` int(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`n`),
+  UNIQUE KEY `n` (`n`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ex_aulas`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ex_aulas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `ex_aulas` (
-  `cod` int(10) NOT NULL,
-  `aula` varchar(10) NOT NULL DEFAULT ''
+  `cod` int(10) NOT NULL AUTO_INCREMENT,
+  `aula` varchar(10) NOT NULL DEFAULT '',
+  PRIMARY KEY (`cod`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ex_examen`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ex_examen`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `ex_examen` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `asigna` varchar(15) DEFAULT NULL,
   `curso` int(4) NOT NULL DEFAULT 0,
   `grupo` char(1) NOT NULL DEFAULT '',
   `conv` char(2) NOT NULL DEFAULT '',
-  `obs` varchar(255) NOT NULL DEFAULT ''
+  `obs` varchar(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `asigna` (`asigna`,`curso`,`grupo`,`conv`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `ex_examen`
---
-
-INSERT INTO `ex_examen` (`id`, `asigna`, `curso`, `grupo`, `conv`, `obs`) VALUES
-(19, 'A76', 2004, 'a', 'EJ', 'aaaaaaaaaaaaaaaaaaaaa'),
-(20, 'A55', 2004, 'a', 'OJ', 'aaaaaaaa'),
-(21, 'RC50', 2004, 'a', 'EJ', ''),
-(22, '441', 2004, 'a', '', 'jjjjjjjjjj'),
-(23, 'A76', 2004, 'a', 'OF', 'jjjjjjjjjj'),
-(24, 'A76', 2004, 'm', 'EJ', 'hhhhhhhhhhhhhhhkkk'),
-(25, 'P2', 2004, 'a', 'OJ', 'mmmmmmmmmmmmkkooolll'),
-(26, 'I08', 2004, 'a', 'EJ', 'aaaaaaaaaaaa');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ex_prof`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ex_prof`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `ex_prof` (
   `codprof` int(10) NOT NULL DEFAULT 0,
-  `examen` int(10) NOT NULL DEFAULT 0
+  `examen` int(10) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`codprof`,`examen`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ex_tot`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ex_tot`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `ex_tot` (
   `id` int(10) NOT NULL DEFAULT 0,
   `aula` varchar(10) NOT NULL DEFAULT '',
   `dia` date NOT NULL DEFAULT '0000-00-00',
   `hora` time NOT NULL DEFAULT '00:00:00',
-  `duracion` time NOT NULL DEFAULT '00:00:00'
+  `duracion` time NOT NULL DEFAULT '00:00:00',
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `ex_tot`
---
-
-INSERT INTO `ex_tot` (`id`, `aula`, `dia`, `hora`, `duracion`) VALUES
-(19, '2', '2004-06-07', '11:00:00', '00:00:00'),
-(20, '2', '2004-06-07', '13:00:00', '00:00:00'),
-(21, '1', '2004-06-07', '13:00:00', '00:00:00'),
-(22, '2', '2004-06-07', '15:00:00', '00:00:00'),
-(23, '2', '2004-02-03', '12:00:00', '00:00:00'),
-(24, '2', '2004-06-09', '12:00:00', '00:00:00'),
-(25, '1', '2004-06-08', '11:00:00', '00:00:00'),
-(26, '2', '2004-06-03', '11:00:00', '00:00:00');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `factemi`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `factemi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `factemi` (
   `row_id` int(11) NOT NULL DEFAULT 0,
   `fecha` date DEFAULT NULL,
@@ -762,17 +721,15 @@ CREATE TABLE `factemi` (
   `asiento` int(11) DEFAULT NULL,
   `fich` longblob NOT NULL,
   `tipofich` varchar(255) NOT NULL,
-  `tipivar1` double NOT NULL
+  `tipivar1` double NOT NULL,
+  UNIQUE KEY `n_` (`n_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `factrec`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `factrec`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `factrec` (
-  `row_id` int(11) NOT NULL,
+  `row_id` int(11) NOT NULL AUTO_INCREMENT,
   `fecha` date DEFAULT NULL,
   `fact` char(10) DEFAULT NULL,
   `proveed` char(40) DEFAULT NULL,
@@ -798,17 +755,15 @@ CREATE TABLE `factrec` (
   `tipirpf` double DEFAULT NULL,
   `gastod` int(11) DEFAULT NULL,
   `nomretss` int(11) DEFAULT NULL,
-  `asiento` int(11) DEFAULT NULL
+  `asiento` int(11) DEFAULT NULL,
+  PRIMARY KEY (`row_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `faq`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `faq`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `faq` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `para` int(2) NOT NULL DEFAULT 0,
   `titulaci` varchar(5) NOT NULL DEFAULT '',
   `asigna` varchar(15) NOT NULL,
@@ -818,44 +773,38 @@ CREATE TABLE `faq` (
   `res_c` longtext NOT NULL,
   `res_v` longtext NOT NULL,
   `res_i` longtext NOT NULL,
-  `activo` int(1) NOT NULL DEFAULT 0
+  `activo` int(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `fichaactualiz`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `fichaactualiz`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `fichaactualiz` (
   `usuid` int(10) NOT NULL DEFAULT 0,
   `cambio` varchar(255) NOT NULL DEFAULT '',
-  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'
+  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  PRIMARY KEY (`usuid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `fichaanotaci`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `fichaanotaci`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `fichaanotaci` (
-  `n` int(10) NOT NULL,
+  `n` int(10) NOT NULL AUTO_INCREMENT,
   `date` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deid` int(10) NOT NULL,
   `sobreid` int(10) NOT NULL,
   `texto` longtext NOT NULL,
   `fich` longblob NOT NULL,
   `nombre` varchar(255) NOT NULL,
-  `type` varchar(255) NOT NULL
+  `type` varchar(255) NOT NULL,
+  PRIMARY KEY (`n`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `fichavaloracion`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `fichavaloracion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `fichavaloracion` (
   `usuid` int(10) NOT NULL DEFAULT 0,
   `deusuid` int(10) NOT NULL DEFAULT 0,
@@ -865,15 +814,12 @@ CREATE TABLE `fichavaloracion` (
   `comentario` varchar(255) NOT NULL DEFAULT '',
   `sesion` varchar(255) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `foro`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `foro`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `foro` (
-  `id` int(5) NOT NULL,
+  `id` int(5) NOT NULL AUTO_INCREMENT,
   `categoria` int(10) NOT NULL DEFAULT 0,
   `titulaci` varchar(5) NOT NULL DEFAULT '',
   `asigna` varchar(15) NOT NULL,
@@ -890,30 +836,28 @@ CREATE TABLE `foro` (
   `boletin` int(1) NOT NULL DEFAULT 0,
   `invisible` int(1) NOT NULL,
   `cerrado` datetime NOT NULL,
-  `voto` decimal(5,2) NOT NULL
+  `voto` decimal(5,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `titulaci` (`titulaci`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `forocategorias`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `forocategorias`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `forocategorias` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `tit` varchar(5) NOT NULL DEFAULT '',
   `asigna` varchar(15) NOT NULL DEFAULT '',
-  `palabra` varchar(100) NOT NULL DEFAULT ''
+  `palabra` varchar(100) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `tit` (`tit`,`asigna`,`palabra`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `forogrupos`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `forogrupos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `forogrupos` (
-  `id` int(5) NOT NULL,
+  `id` int(5) NOT NULL AUTO_INCREMENT,
   `grupo` int(10) NOT NULL DEFAULT 0,
   `foros_id` int(11) NOT NULL DEFAULT 0,
   `contest_a` int(11) NOT NULL DEFAULT 0,
@@ -923,70 +867,60 @@ CREATE TABLE `forogrupos` (
   `comentario` longtext NOT NULL,
   `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   `fechault` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `invisible` int(1) NOT NULL
+  `invisible` int(1) NOT NULL,
+  UNIQUE KEY `id_2` (`id`),
+  KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `forovotos`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `forovotos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `forovotos` (
   `id` int(5) NOT NULL DEFAULT 0,
   `usuid` int(10) NOT NULL DEFAULT 0,
   `voto` int(2) NOT NULL DEFAULT 0,
   `fecha` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `gc1`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gc1`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gc1` (
-  `n` int(2) NOT NULL,
-  `cat` varchar(255) NOT NULL
+  `n` int(2) NOT NULL AUTO_INCREMENT,
+  `cat` varchar(255) NOT NULL,
+  PRIMARY KEY (`n`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `gc2`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gc2`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gc2` (
   `n` int(2) NOT NULL,
   `subn` varchar(1) NOT NULL,
   `cat` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `grabaciones`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `grabaciones`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `grabaciones` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuid` int(10) NOT NULL DEFAULT 0,
   `date` datetime DEFAULT NULL,
   `tamatach` int(20) NOT NULL DEFAULT 0,
   `tipoatach` varchar(255) NOT NULL DEFAULT '',
   `nomatach` text NOT NULL,
   `attachment` longblob DEFAULT NULL,
-  `texto` longtext NOT NULL
+  `texto` longtext NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `grupos`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `grupos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `grupos` (
-  `id` int(10) NOT NULL,
+  `id` int(10) NOT NULL AUTO_INCREMENT,
   `grupo` varchar(10) NOT NULL DEFAULT '',
   `password` varchar(10) NOT NULL DEFAULT '',
   `asigna` varchar(15) NOT NULL,
@@ -999,17 +933,16 @@ CREATE TABLE `grupos` (
   `wow` text DEFAULT NULL,
   `competencias` longtext DEFAULT NULL,
   `mas` longtext DEFAULT NULL,
-  `otros` longtext NOT NULL
+  `otros` longtext NOT NULL,
+  UNIQUE KEY `grupo` (`grupo`),
+  UNIQUE KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `gruposexpo`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gruposexpo`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gruposexpo` (
-  `row_id` int(15) NOT NULL,
+  `row_id` int(15) NOT NULL AUTO_INCREMENT,
   `asigna` varchar(15) NOT NULL,
   `curso` varchar(4) NOT NULL,
   `grupo` varchar(4) NOT NULL,
@@ -1019,17 +952,15 @@ CREATE TABLE `gruposexpo` (
   `descripgrupo` varchar(255) NOT NULL,
   `tini` datetime NOT NULL,
   `tfin` datetime NOT NULL,
-  `apuntados` longtext NOT NULL
+  `apuntados` longtext NOT NULL,
+  PRIMARY KEY (`row_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `gruposexpotit`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gruposexpotit`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gruposexpotit` (
-  `row_id` int(15) NOT NULL,
+  `row_id` int(15) NOT NULL AUTO_INCREMENT,
   `tit` varchar(15) NOT NULL,
   `curso` varchar(4) NOT NULL,
   `maxusu` int(3) NOT NULL,
@@ -1038,36 +969,929 @@ CREATE TABLE `gruposexpotit` (
   `descripgrupo` varchar(255) NOT NULL,
   `tini` datetime NOT NULL,
   `tfin` datetime NOT NULL,
-  `apuntados` longtext NOT NULL
+  `apuntados` longtext NOT NULL,
+  PRIMARY KEY (`row_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `gruposusu`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `gruposusu`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gruposusu` (
   `grupo_id` int(10) NOT NULL DEFAULT 0,
-  `usu_id` int(10) NOT NULL DEFAULT 0
+  `usu_id` int(10) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`grupo_id`,`usu_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `idioma`
---
-
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `idioma`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `idioma` (
   `m` varchar(50) NOT NULL DEFAULT '',
   `c` mediumtext DEFAULT NULL,
   `v` mediumtext DEFAULT NULL,
-  `i` mediumtext DEFAULT NULL
+  `i` mediumtext DEFAULT NULL,
+  PRIMARY KEY (`m`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `invent`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `invent` (
+  `row_id` int(11) NOT NULL AUTO_INCREMENT,
+  `proveed` char(45) DEFAULT NULL,
+  `codigo` int(11) NOT NULL DEFAULT 0,
+  `artic` char(30) DEFAULT NULL,
+  `situaci_n` char(10) DEFAULT NULL,
+  `fechap` date DEFAULT NULL,
+  `fechar` date DEFAULT NULL,
+  `p_coste` double DEFAULT NULL,
+  `destino` char(10) DEFAULT NULL,
+  `tienda` char(15) DEFAULT NULL,
+  `n_ped` int(11) NOT NULL DEFAULT 0,
+  `color` char(15) DEFAULT NULL,
+  `modd` char(15) DEFAULT NULL,
+  `medida` char(15) DEFAULT NULL,
+  `tipo` char(30) DEFAULT NULL,
+  `facrec` char(10) DEFAULT NULL,
+  `pvp` double DEFAULT NULL,
+  `observainv` char(100) DEFAULT NULL,
+  `abonodev` double DEFAULT NULL,
+  `margenesp` double DEFAULT NULL,
+  `sistema` char(15) DEFAULT NULL,
+  PRIMARY KEY (`row_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `iva`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `iva` (
+  `n` int(3) NOT NULL AUTO_INCREMENT,
+  `iva` decimal(5,2) NOT NULL,
+  PRIMARY KEY (`n`),
+  UNIQUE KEY `iva` (`iva`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `mailrec`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `mailrec` (
+  `id` int(10) NOT NULL AUTO_INCREMENT,
+  `date` datetime NOT NULL,
+  `de` int(10) NOT NULL,
+  `para` varchar(255) NOT NULL,
+  `topic` varchar(255) NOT NULL,
+  `text` longtext NOT NULL,
+  `attach` varchar(255) NOT NULL,
+  `typeattach` varchar(255) NOT NULL,
+  `curso` int(4) NOT NULL,
+  `area` varchar(4) NOT NULL,
+  `attachfich` longblob NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `mandoadist`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `mandoadist` (
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(4) NOT NULL,
+  `usuid` int(10) NOT NULL,
+  `click` int(1) NOT NULL,
+  PRIMARY KEY (`asigna`,`curso`,`grupo`,`usuid`),
+  KEY `click` (`click`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `mandotw`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `mandotw` (
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(4) NOT NULL,
+  `usuid` int(10) NOT NULL,
+  `mensaje` varchar(255) NOT NULL,
+  `fecha` datetime NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `maquinas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `maquinas` (
+  `id` int(5) NOT NULL AUTO_INCREMENT,
+  `ip` char(15) NOT NULL DEFAULT '',
+  `nombre` char(255) DEFAULT NULL,
+  `saludo` char(255) DEFAULT NULL,
+  `autorizado` int(1) NOT NULL DEFAULT 0,
+  `obs` char(255) DEFAULT NULL,
+  KEY `id` (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `merlinhabla`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `merlinhabla` (
+  `frase` varchar(255) NOT NULL,
+  `zodiaco` varchar(15) NOT NULL,
+  `cumpleanos` int(1) NOT NULL,
+  `usuid` int(10) NOT NULL,
+  `decir` int(1) NOT NULL,
+  `accion` varchar(50) NOT NULL,
+  `mover` varchar(255) NOT NULL,
+  UNIQUE KEY `frase` (`frase`,`usuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `message`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `message` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usuid` int(10) NOT NULL DEFAULT 0,
+  `parausuid` int(10) NOT NULL DEFAULT 0,
+  `isread` varchar(4) NOT NULL DEFAULT '0',
+  `message` longtext DEFAULT NULL,
+  `date` datetime DEFAULT NULL,
+  `tamatach` int(20) NOT NULL DEFAULT 0,
+  `tipoatach` varchar(255) NOT NULL DEFAULT '',
+  `nomatach` text NOT NULL,
+  `attachment` longblob DEFAULT NULL,
+  `aviso` char(1) NOT NULL DEFAULT '',
+  `reid` int(10) NOT NULL,
+  `resp` int(10) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id` (`id`),
+  KEY `idx_message_parausuid_isread` (`parausuid`,`isread`),
+  KEY `idx_message_usuid_isread` (`usuid`,`isread`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `message_histo`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `message_histo` (
+  `id` int(11) NOT NULL DEFAULT 0,
+  `usuid` int(10) NOT NULL DEFAULT 0,
+  `parausuid` int(10) NOT NULL DEFAULT 0,
+  `isread` varchar(4) NOT NULL DEFAULT '0',
+  `message` longtext DEFAULT NULL,
+  `date` datetime DEFAULT NULL,
+  `tamatach` int(20) NOT NULL DEFAULT 0,
+  `tipoatach` varchar(255) NOT NULL DEFAULT '',
+  `nomatach` text NOT NULL,
+  `attachment` longblob DEFAULT NULL,
+  `aviso` char(1) NOT NULL DEFAULT '',
+  `reid` int(10) NOT NULL,
+  `resp` int(10) NOT NULL,
+  KEY `idx_message_histo_parausuid_isread` (`parausuid`,`isread`),
+  KEY `idx_message_histo_usuid_isread` (`usuid`,`isread`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `message_usus`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `message_usus` (
+  `usuid` int(10) NOT NULL DEFAULT 0,
+  `parausuid` int(10) NOT NULL DEFAULT 0,
+  `usuid1` int(2) NOT NULL,
+  `parausuid1` int(2) NOT NULL,
+  PRIMARY KEY (`usuid`,`parausuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `noticias`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `noticias` (
+  `id` int(10) NOT NULL AUTO_INCREMENT,
+  `visible` int(1) NOT NULL DEFAULT 0,
+  `mostrar` int(1) NOT NULL DEFAULT 0,
+  `tablon` int(1) NOT NULL DEFAULT 0,
+  `dia` date NOT NULL DEFAULT '0000-00-00',
+  `hora` time NOT NULL DEFAULT '00:00:00',
+  `titulaci` varchar(5) NOT NULL DEFAULT '',
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL DEFAULT '0',
+  `grupo` varchar(4) NOT NULL,
+  `autor` int(10) NOT NULL DEFAULT 0,
+  `descripcion` varchar(255) NOT NULL DEFAULT '',
+  `detalle` longtext NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `pass_reset`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pass_reset` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `token` varchar(64) NOT NULL,
+  `expira` datetime NOT NULL,
+  `usado` tinyint(1) DEFAULT 0,
+  `creado` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `pass_reset_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podareagruposa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podareagruposa` (
+  `area` varchar(4) NOT NULL,
+  `cod` varchar(6) NOT NULL,
+  `grupo` varchar(255) NOT NULL,
+  PRIMARY KEY (`area`,`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podareas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podareas` (
+  `codarea` varchar(4) NOT NULL,
+  `area` varchar(254) DEFAULT NULL,
+  `atencion` varchar(255) NOT NULL,
+  `atenciontodos` varchar(255) NOT NULL,
+  PRIMARY KEY (`codarea`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podasignaturas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podasignaturas` (
+  `cod` varchar(15) NOT NULL,
+  `asignatura` varchar(254) DEFAULT NULL,
+  PRIMARY KEY (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcargos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcargos` (
+  `cod` varchar(4) NOT NULL,
+  `tipo` char(150) DEFAULT NULL,
+  PRIMARY KEY (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursoareagruposa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursoareagruposa` (
+  `curso` varchar(4) NOT NULL,
+  `area` varchar(4) NOT NULL,
+  `cod` varchar(6) NOT NULL,
+  PRIMARY KEY (`curso`,`area`,`cod`),
+  KEY `areacod` (`area`,`cod`),
+  KEY `cod` (`cod`),
+  CONSTRAINT `podcursoareagruposa_ibfk_1` FOREIGN KEY (`curso`) REFERENCES `podcursoasigna` (`curso`),
+  CONSTRAINT `podcursoareagruposa_ibfk_2` FOREIGN KEY (`area`) REFERENCES `podareas` (`codarea`),
+  CONSTRAINT `podcursoareagruposa_ibfk_3` FOREIGN KEY (`cod`) REFERENCES `podcursoasigna` (`asigna`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursoasigna`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursoasigna` (
+  `curso` varchar(15) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `responsabl` int(10) NOT NULL,
+  `cursoasi` int(1) NOT NULL,
+  `tipo` varchar(20) NOT NULL,
+  `gic` int(1) NOT NULL DEFAULT 0,
+  `gc` int(1) NOT NULL DEFAULT 0,
+  `logo` varchar(50) NOT NULL DEFAULT '',
+  `tipasig` int(1) NOT NULL DEFAULT 0,
+  `altalibre` int(1) NOT NULL DEFAULT 0,
+  `patronmail` varchar(20) NOT NULL DEFAULT '',
+  `inactiva` int(1) NOT NULL DEFAULT 0,
+  `creditost` decimal(5,2) NOT NULL,
+  `creditosp` decimal(5,2) NOT NULL,
+  `creditoste` decimal(5,2) NOT NULL,
+  `creditospr` decimal(5,2) NOT NULL,
+  `creditosl` decimal(5,2) NOT NULL,
+  `creditoss` decimal(5,2) NOT NULL,
+  `creditostu` decimal(5,2) NOT NULL,
+  `creditose` decimal(5,2) NOT NULL,
+  `creditos` decimal(5,2) NOT NULL,
+  `creditosects` decimal(5,2) NOT NULL,
+  `ctxasignar` decimal(5,2) NOT NULL,
+  `cpxasignar` decimal(5,2) NOT NULL,
+  `ctexasignar` decimal(10,2) NOT NULL,
+  `cprxasignar` decimal(10,2) NOT NULL,
+  `clxasignar` decimal(10,2) NOT NULL,
+  `csxasignar` decimal(10,2) NOT NULL,
+  `ctuxasignar` decimal(10,2) NOT NULL,
+  `cexasignar` decimal(10,2) NOT NULL,
+  `grupoa` int(4) NOT NULL,
+  PRIMARY KEY (`curso`,`asigna`),
+  KEY `asigna` (`asigna`),
+  CONSTRAINT `podcursoasigna_ibfk_1` FOREIGN KEY (`asigna`) REFERENCES `podasignaturas` (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursoasignaarea`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursoasignaarea` (
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `area` varchar(4) NOT NULL,
+  `ct` decimal(5,2) NOT NULL,
+  `cp` decimal(5,2) NOT NULL,
+  `cte` decimal(5,2) NOT NULL,
+  `cpr` decimal(5,2) NOT NULL,
+  `cl` decimal(5,2) NOT NULL,
+  `cs` decimal(5,2) NOT NULL,
+  `ctu` decimal(5,2) NOT NULL,
+  `ce` decimal(5,2) NOT NULL,
+  `ctxa` decimal(5,2) NOT NULL,
+  `cpxa` decimal(5,2) NOT NULL,
+  `ctexa` decimal(5,2) NOT NULL,
+  `cprxa` decimal(5,2) NOT NULL,
+  `clxa` decimal(5,2) NOT NULL,
+  `csxa` decimal(5,2) NOT NULL,
+  `ctuxa` decimal(5,2) NOT NULL,
+  `cexa` decimal(5,2) NOT NULL,
+  `grupoa` varchar(6) NOT NULL,
+  PRIMARY KEY (`curso`,`asigna`,`area`),
+  KEY `area` (`area`),
+  KEY `asigna` (`asigna`),
+  CONSTRAINT `podcursoasignaarea_ibfk_3` FOREIGN KEY (`area`) REFERENCES `podareas` (`codarea`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursoasignatit`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursoasignatit` (
+  `curso` varchar(4) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `tit` varchar(5) NOT NULL,
+  PRIMARY KEY (`curso`,`asigna`,`tit`),
+  KEY `tit` (`tit`),
+  KEY `asigna` (`asigna`),
+  CONSTRAINT `podcursoasignatit_ibfk_3` FOREIGN KEY (`tit`) REFERENCES `podtitulacion` (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursocargos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursocargos` (
+  `curso` varchar(4) NOT NULL,
+  `codcargo` varchar(4) NOT NULL,
+  `creditos` decimal(6,2) NOT NULL,
+  PRIMARY KEY (`curso`,`codcargo`),
+  KEY `codcargo` (`codcargo`),
+  CONSTRAINT `podcursocargos_ibfk_1` FOREIGN KEY (`codcargo`) REFERENCES `podcargos` (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podcursofigura`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podcursofigura` (
+  `curso` varchar(4) NOT NULL,
+  `codfigura` varchar(4) NOT NULL,
+  `creditos` decimal(6,2) DEFAULT NULL,
+  `creditosmin` decimal(6,2) NOT NULL,
+  `tiempo` int(1) NOT NULL,
+  PRIMARY KEY (`curso`,`codfigura`),
+  KEY `codfigura` (`codfigura`),
+  CONSTRAINT `podcursofigura_ibfk_1` FOREIGN KEY (`codfigura`) REFERENCES `podfiguras` (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podfiguras`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podfiguras` (
+  `cod` varchar(4) NOT NULL,
+  `figura` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podpaneles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podpaneles` (
+  `n` int(10) NOT NULL AUTO_INCREMENT,
+  `activo` int(1) NOT NULL,
+  `nombre` varchar(255) NOT NULL,
+  `profesores` text NOT NULL,
+  `recursos` text NOT NULL,
+  PRIMARY KEY (`n`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `podtitulacion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `podtitulacion` (
+  `cod` varchar(5) NOT NULL,
+  `titulacion` varchar(254) NOT NULL,
+  PRIMARY KEY (`cod`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `pracenti`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pracenti` (
+  `n` int(10) NOT NULL AUTO_INCREMENT,
+  `pais` varchar(50) NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `ambgeo` varchar(100) NOT NULL,
+  `sector` varchar(100) NOT NULL,
+  `numemp` varchar(100) NOT NULL,
+  `paisactu` varchar(100) NOT NULL,
+  `calle` varchar(100) NOT NULL,
+  `localidad` varchar(100) NOT NULL,
+  `codpos` varchar(100) NOT NULL,
+  `tf` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `web` varchar(100) NOT NULL,
+  `responom` varchar(100) NOT NULL,
+  `respocargo` varchar(100) NOT NULL,
+  `respodep` varchar(100) NOT NULL,
+  `supervinom` varchar(100) NOT NULL,
+  `supervicargo` varchar(100) NOT NULL,
+  `supervidep` varchar(100) NOT NULL,
+  `plazadescrip` longtext NOT NULL,
+  `plazatitreque` varchar(100) NOT NULL,
+  `plazaidiomas` varchar(100) NOT NULL,
+  `plazaotros` varchar(100) NOT NULL,
+  `localizplaza` varchar(100) NOT NULL,
+  `numplazas` varchar(100) NOT NULL,
+  `mesini` varchar(100) NOT NULL,
+  `desarrpract` varchar(100) NOT NULL,
+  `horario` varchar(100) NOT NULL,
+  `ayudaec` varchar(100) NOT NULL,
+  `ayudacanti` varchar(100) NOT NULL,
+  `ayudatipo` varchar(100) NOT NULL,
+  `alojamiento` varchar(100) NOT NULL,
+  `recuestudiante` varchar(100) NOT NULL,
+  `insercionpost` varchar(100) NOT NULL,
+  `obs` longtext NOT NULL,
+  PRIMARY KEY (`n`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `profcurareafigura`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `profcurareafigura` (
+  `profeid` int(10) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `area` varchar(4) NOT NULL,
+  `figura` int(10) NOT NULL,
+  `doctor` int(1) NOT NULL,
+  `credmax` decimal(6,2) NOT NULL,
+  `credmin` decimal(6,2) NOT NULL,
+  `credasignados` decimal(5,2) NOT NULL,
+  `credasignadosn` decimal(10,2) NOT NULL,
+  `examenes` varchar(30) NOT NULL,
+  `exacum` varchar(30) NOT NULL,
+  `n_prof` varchar(30) NOT NULL,
+  `obs` varchar(255) NOT NULL,
+  `obs2` varchar(255) NOT NULL,
+  `mail2` varchar(50) NOT NULL,
+  `telefono1` varchar(15) NOT NULL,
+  `telefono` varchar(15) NOT NULL,
+  `despacho` varchar(50) NOT NULL,
+  PRIMARY KEY (`curso`,`profeid`),
+  KEY `profeid` (`profeid`),
+  KEY `cursofigura` (`curso`,`figura`),
+  KEY `area` (`area`),
+  KEY `cursoareaprofid` (`curso`,`area`,`profeid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `profecargos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `profecargos` (
+  `curso` varchar(4) NOT NULL,
+  `profeid` int(10) NOT NULL,
+  `cargo` varchar(4) NOT NULL,
+  PRIMARY KEY (`curso`,`profeid`,`cargo`),
+  KEY `curso` (`curso`,`cargo`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `profvotar`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `profvotar` (
+  `id` int(10) NOT NULL,
+  `deid` int(10) NOT NULL,
+  `asicurgru` varchar(30) NOT NULL,
+  `activi` int(2) NOT NULL,
+  `materia` int(2) NOT NULL,
+  `asist` int(2) NOT NULL,
+  `fecha` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `recurgen`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `recurgen` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `titulaci` varchar(5) NOT NULL DEFAULT '',
+  `asigna` varchar(15) NOT NULL DEFAULT '',
+  `curso` varchar(4) NOT NULL DEFAULT '',
+  `grupo` varchar(4) NOT NULL,
+  `usuid` int(10) NOT NULL DEFAULT 0,
+  `descrip` longtext DEFAULT NULL,
+  `date` datetime NOT NULL,
+  `tamatach` int(20) NOT NULL DEFAULT 0,
+  `tipoatach` varchar(255) NOT NULL DEFAULT '',
+  `nomatach` text NOT NULL,
+  `attachment` longblob DEFAULT NULL,
+  `invisible` int(1) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `social`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `social` (
+  `id` int(20) NOT NULL AUTO_INCREMENT,
+  `fecha` datetime NOT NULL,
+  `fmodif` datetime NOT NULL,
+  `usuid` int(10) NOT NULL,
+  `tabla` varchar(60) NOT NULL,
+  `relid` int(20) NOT NULL,
+  `titulaci` varchar(5) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(4) NOT NULL,
+  `sologrupotrab` int(1) NOT NULL,
+  `engrupotrab` int(10) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `usuid` (`usuid`,`tabla`,`relid`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `social_fotos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `social_fotos` (
+  `id` int(20) NOT NULL AUTO_INCREMENT,
+  `tipo` varchar(20) NOT NULL,
+  `fichfoto` longblob NOT NULL,
+  `thumb` longblob NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `social_textos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `social_textos` (
+  `id` int(20) NOT NULL AUTO_INCREMENT,
+  `usuid` int(10) NOT NULL,
+  `texto` mediumtext NOT NULL,
+  `comentarioaid` int(10) NOT NULL,
+  `fecha` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `socialmgnmg`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `socialmgnmg` (
+  `tabla` varchar(10) NOT NULL,
+  `Id` int(20) NOT NULL,
+  `usuid` int(10) NOT NULL,
+  `mgnmg` int(1) NOT NULL,
+  `fecha` datetime NOT NULL,
+  UNIQUE KEY `tabla` (`tabla`,`Id`,`usuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `tareas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tareas` (
+  `id` int(10) NOT NULL AUTO_INCREMENT,
+  `fecha` datetime NOT NULL,
+  `usuario` int(10) NOT NULL,
+  `resumen` varchar(50) NOT NULL,
+  `detalle` longtext NOT NULL,
+  `adjunto` longblob NOT NULL,
+  `tipoadj` varchar(255) NOT NULL,
+  `nomadj` varchar(255) NOT NULL,
+  `solucion` longtext NOT NULL,
+  `estado` int(1) NOT NULL,
+  `motivocierre` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `tempo`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tempo` (
+  `usu_id` int(10) NOT NULL DEFAULT 0,
+  `vinculos` int(10) NOT NULL DEFAULT 0,
+  `asigna` char(15) DEFAULT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(1) NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `tempoestadis`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tempoestadis` (
+  `id` int(10) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `curso` varchar(4) NOT NULL,
+  `grupo` varchar(4) NOT NULL,
+  `ultimetarea` datetime NOT NULL,
+  `notatot` decimal(4,2) NOT NULL,
+  `aprobado` varchar(1) NOT NULL,
+  `tacumulado` int(15) DEFAULT NULL,
+  `ultiacceso` datetime DEFAULT NULL,
+  `numvalorfich` int(11) DEFAULT NULL,
+  `mediafich` decimal(6,2) DEFAULT NULL,
+  `desvtipfic` decimal(6,2) DEFAULT NULL,
+  `numvalorvid` int(11) DEFAULT NULL,
+  `mediavid` decimal(6,2) DEFAULT NULL,
+  `desvtipvid` decimal(6,2) DEFAULT NULL,
+  `numvisitas` int(11) DEFAULT NULL,
+  `numvinc` int(5) NOT NULL,
+  `coment` int(5) NOT NULL,
+  `numvincvot` int(5) NOT NULL,
+  `notaemi` decimal(4,2) NOT NULL,
+  `desvtipemi` decimal(4,2) NOT NULL,
+  `numvotrec` int(5) NOT NULL,
+  `nota` decimal(4,2) NOT NULL,
+  `desvtip` decimal(4,2) NOT NULL,
+  `forowri` int(4) NOT NULL,
+  `forochar` int(10) NOT NULL,
+  `forovrec` int(4) NOT NULL,
+  `fororecmed` decimal(4,2) NOT NULL,
+  `fororecds` decimal(4,2) NOT NULL,
+  `forovemi` int(4) NOT NULL,
+  `foroemimed` decimal(4,2) NOT NULL,
+  `foroemids` decimal(4,2) NOT NULL,
+  UNIQUE KEY `id` (`id`,`asigna`,`curso`,`grupo`),
+  KEY `idx_tempoestadis_id_acg` (`id`,`asigna`,`curso`,`grupo`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `titcuradmi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `titcuradmi` (
+  `titulaci` varchar(5) NOT NULL DEFAULT '',
+  `curso` varchar(4) NOT NULL DEFAULT '0',
+  `usuid` int(10) NOT NULL DEFAULT 0,
+  `forospormail` int(1) NOT NULL DEFAULT 0,
+  `notispormail` int(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`titulaci`,`curso`,`usuid`),
+  KEY `usuid` (`usuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `usosistema`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `usosistema` (
+  `rowid` int(15) NOT NULL AUTO_INCREMENT,
+  `entra` datetime NOT NULL,
+  `id` int(10) NOT NULL,
+  `sesion` varchar(255) NOT NULL,
+  `sale` datetime NOT NULL,
+  `ip` varchar(50) NOT NULL,
+  PRIMARY KEY (`rowid`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `usuarios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `usuarios` (
+  `id` int(10) NOT NULL AUTO_INCREMENT,
+  `tipo` char(1) NOT NULL DEFAULT '',
+  `privacidad` int(1) NOT NULL DEFAULT 0,
+  `usuario` varchar(15) NOT NULL DEFAULT '',
+  `password` varchar(15) NOT NULL DEFAULT '',
+  `pass_hash` varchar(255) DEFAULT NULL,
+  `passwordinicial` varchar(255) NOT NULL,
+  `passwordinicial_borrar` varchar(15) NOT NULL DEFAULT '',
+  `ipalta` varchar(15) NOT NULL DEFAULT '',
+  `mail` varchar(80) NOT NULL DEFAULT '',
+  `alumnon` varchar(80) NOT NULL DEFAULT '',
+  `alumnoa` varchar(100) NOT NULL DEFAULT '',
+  `ppersonal` varchar(100) DEFAULT NULL,
+  `ocupacion` varchar(255) NOT NULL,
+  `titul` varchar(100) NOT NULL DEFAULT '',
+  `universi` varchar(100) NOT NULL DEFAULT '0',
+  `convocatoria` char(2) NOT NULL DEFAULT '',
+  `sexo` char(1) NOT NULL DEFAULT '',
+  `fnaci` date NOT NULL DEFAULT '0000-00-00',
+  `pareja` char(1) NOT NULL DEFAULT '',
+  `interesante` text NOT NULL,
+  `wow` text NOT NULL,
+  `amistad` char(1) NOT NULL DEFAULT '',
+  `competencias` longtext NOT NULL,
+  `mas` longtext DEFAULT NULL,
+  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `numvinc` int(5) DEFAULT NULL,
+  `coment` int(5) NOT NULL DEFAULT 0,
+  `numvincvot` int(5) NOT NULL DEFAULT 0,
+  `numvotrec` int(5) NOT NULL DEFAULT 0,
+  `nota` decimal(4,2) NOT NULL DEFAULT 0.00,
+  `desvtip` decimal(4,2) NOT NULL DEFAULT 0.00,
+  `ip` varchar(15) NOT NULL DEFAULT '',
+  `fechaalta` date NOT NULL DEFAULT '0000-00-00',
+  `fechalogin` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `tultimo` int(10) NOT NULL DEFAULT 0,
+  `tacumulado` int(10) NOT NULL DEFAULT 0,
+  `recarga` int(1) NOT NULL DEFAULT 0,
+  `autorizado` int(1) NOT NULL DEFAULT 0,
+  `texto` varchar(255) NOT NULL DEFAULT '',
+  `foto` varchar(50) NOT NULL DEFAULT '',
+  `video` varchar(50) NOT NULL DEFAULT '',
+  `video1` varchar(255) NOT NULL,
+  `msagent` varchar(10) NOT NULL DEFAULT '0',
+  `rooms` varchar(128) NOT NULL DEFAULT '',
+  `iconos` varchar(15) NOT NULL DEFAULT '',
+  `idioma` varchar(1) NOT NULL,
+  `reg_time` int(11) NOT NULL DEFAULT 0,
+  `dni` varchar(50) NOT NULL DEFAULT '',
+  `pais` varchar(50) NOT NULL DEFAULT '',
+  `provincia` varchar(50) NOT NULL DEFAULT '',
+  `direccion` varchar(255) DEFAULT NULL,
+  `codpos` varchar(50) NOT NULL DEFAULT '',
+  `localidad` varchar(50) NOT NULL DEFAULT '',
+  `saludo0` varchar(255) NOT NULL DEFAULT '',
+  `saludo1` varchar(255) NOT NULL DEFAULT '',
+  `buscar` varchar(255) NOT NULL DEFAULT '',
+  `rotos` int(10) NOT NULL DEFAULT 0,
+  `tfmovil` int(15) NOT NULL DEFAULT 0,
+  `tfmovil1` char(1) NOT NULL DEFAULT '',
+  `ultasigna` varchar(15) DEFAULT NULL,
+  `ultcurso` varchar(4) DEFAULT NULL,
+  `ultgrupo` varchar(4) DEFAULT NULL,
+  `dateformat` varchar(10) NOT NULL DEFAULT '%d/%m/%Y',
+  `confoto` int(1) NOT NULL DEFAULT 1,
+  `callto` varchar(50) NOT NULL DEFAULT '',
+  `callto1` int(1) NOT NULL DEFAULT 0,
+  `perm` int(1) DEFAULT NULL,
+  `numvisitas` int(10) NOT NULL DEFAULT 0,
+  `menugen` int(1) NOT NULL DEFAULT 1,
+  `menuasi` int(1) NOT NULL DEFAULT 1,
+  `menupers` int(1) NOT NULL DEFAULT 1,
+  `menuon` int(1) NOT NULL DEFAULT 1,
+  `vozi` varchar(255) NOT NULL DEFAULT '',
+  `voz` varchar(255) NOT NULL DEFAULT '',
+  `estado` int(1) NOT NULL DEFAULT 0,
+  `modofoto` varchar(1) NOT NULL,
+  `calc` longtext NOT NULL,
+  `menu` int(1) NOT NULL DEFAULT 0,
+  `tokbox` mediumtext NOT NULL,
+  `autonoti` int(1) NOT NULL DEFAULT 0,
+  `autocomen` int(1) NOT NULL DEFAULT 0,
+  `fechabaja` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `codigo1` longtext NOT NULL,
+  `codigo2` longtext NOT NULL,
+  `codigo3` longtext NOT NULL,
+  `codigo4` longtext NOT NULL,
+  `curriculum` varchar(255) NOT NULL,
+  `menusimple` varchar(1) NOT NULL,
+  `priventwit` int(1) NOT NULL,
+  `espeak` varchar(255) NOT NULL,
+  `recordar` longtext NOT NULL,
+  `otrospics` longtext NOT NULL,
+  `otrosvideos` longtext NOT NULL,
+  `geo` varchar(255) NOT NULL,
+  `colores` varchar(255) NOT NULL,
+  `hsmremind` datetime NOT NULL,
+  `mesiento` varchar(20) NOT NULL,
+  `estoy` varchar(40) NOT NULL,
+  `pacadem` text DEFAULT NULL,
+  `mensaje` varchar(255) NOT NULL,
+  `despacho` varchar(50) NOT NULL,
+  `telefono` varchar(15) NOT NULL,
+  `profpanel` int(1) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `mail` (`mail`),
+  UNIQUE KEY `usuario` (`usuario`),
+  KEY `idx_usuarios_fecha` (`fecha`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `usuasi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `usuasi` (
+  `id` int(10) NOT NULL DEFAULT 0,
+  `asigna` varchar(100) NOT NULL DEFAULT '0',
+  `auto` int(1) NOT NULL DEFAULT 0,
+  `numvinc` int(5) DEFAULT NULL,
+  `numvotrec` int(5) NOT NULL DEFAULT 0,
+  `nota` decimal(4,2) NOT NULL DEFAULT 0.00,
+  `desvtip` decimal(4,2) NOT NULL DEFAULT 0.00,
+  `rotos` int(10) NOT NULL DEFAULT 0,
+  `anonota` int(4) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`,`asigna`),
+  KEY `usuasi_ibfk_2` (`asigna`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `vconcepto`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vconcepto` (
+  `nconc` int(10) NOT NULL AUTO_INCREMENT,
+  `concepto` varchar(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`nconc`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `vinchs2`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vinchs2` (
+  `id` int(10) NOT NULL DEFAULT 0,
+  `usu_id` int(10) NOT NULL DEFAULT 0,
+  `comentario` longtext NOT NULL,
+  `fecha` datetime NOT NULL,
+  `oculto` int(1) NOT NULL,
+  `rowid` int(11) NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`rowid`),
+  FULLTEXT KEY `comentario` (`comentario`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `vinctempo`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vinctempo` (
+  `usuid` int(10) NOT NULL,
+  `vinc` int(10) NOT NULL,
+  `asigna` varchar(15) NOT NULL,
+  `fecha` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `vinculos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vinculos` (
+  `id` int(10) NOT NULL AUTO_INCREMENT,
+  `usu_id` int(10) NOT NULL DEFAULT 0,
+  `area` varchar(50) NOT NULL DEFAULT '',
+  `titulo` varchar(120) NOT NULL DEFAULT '',
+  `url` varchar(255) NOT NULL DEFAULT '',
+  `url_local` varchar(255) NOT NULL DEFAULT '',
+  `claves` varchar(255) NOT NULL DEFAULT '',
+  `fecha` varchar(14) DEFAULT NULL,
+  `fecha1` datetime DEFAULT NULL,
+  `fechacrea` varchar(14) NOT NULL DEFAULT '',
+  `fechacrea1` datetime DEFAULT NULL,
+  `resumen` varchar(255) NOT NULL DEFAULT '',
+  `amplia` longtext DEFAULT NULL,
+  `desvtip` decimal(5,2) DEFAULT 0.00,
+  `nota` decimal(4,2) DEFAULT 0.00,
+  `numvotos` int(5) DEFAULT 0,
+  `clicks` int(5) NOT NULL DEFAULT 0,
+  `roto` char(1) NOT NULL DEFAULT '',
+  `idioma` char(1) NOT NULL DEFAULT '',
+  `idcat` int(10) NOT NULL DEFAULT 0,
+  `gc0` char(1) NOT NULL DEFAULT '',
+  `gc1` char(1) NOT NULL DEFAULT '',
+  `gc2` char(1) NOT NULL DEFAULT '',
+  `gc3` char(1) NOT NULL DEFAULT '',
+  `gc4` char(1) NOT NULL DEFAULT '',
+  `curso` varchar(4) NOT NULL DEFAULT '',
+  `grupo` varchar(1) NOT NULL DEFAULT '',
+  `dirimagen` varchar(255) NOT NULL,
+  `sologrupotrab` int(1) NOT NULL,
+  `engrupotrab` int(10) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `url` (`url`),
+  KEY `idx_vinculos_id` (`id`),
+  FULLTEXT KEY `area` (`area`,`titulo`,`url`,`claves`,`resumen`,`amplia`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `votos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `votos` (
+  `vinculo_id` int(10) NOT NULL DEFAULT 0,
+  `usu_id` int(10) NOT NULL DEFAULT 0,
+  `votos` int(2) NOT NULL DEFAULT 0,
+  `rigor` int(2) NOT NULL DEFAULT 0,
+  `metodologia` int(2) NOT NULL DEFAULT 0,
+  `contenido` int(2) NOT NULL DEFAULT 0,
+  `originalidad` int(2) NOT NULL DEFAULT 0,
+  `utilidad` int(2) NOT NULL DEFAULT 0,
+  `global` int(2) NOT NULL DEFAULT 0
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Volcado de datos para la tabla `idioma`
---
+-- Datos semilla
+INSERT INTO `atencion` (`atencion`, `hablamerlin`, `vernotas`, `numvinc`, `vincmail`, `path`, `ftppath`, `adminid`, `fichasemana`, `fechafichasemana`, `altalibre`, `fechaforgen`, `cuestionario`, `espeak`, `espeakdir`, `espeakdef`, `superadmins`, `ayuda1`, `ayuda2`) VALUES
+('', '', 0, 0, '0000-00-00', '', '', 1, 0, '2025-07-16', 1, '0000-00-00', 'cuestionario_ppal', 'c:\\espeak\\command_line\\espeak.exe', 'c:\\espeak\\command_line\\espeak.exe ', '-v mb-vz1 -s150 -p50', '*1*', '', '');
+
+INSERT INTO `ex_examen` (`id`, `asigna`, `curso`, `grupo`, `conv`, `obs`) VALUES
+(19, 'A76', 2004, 'a', 'EJ', 'aaaaaaaaaaaaaaaaaaaaa'),
+(20, 'A55', 2004, 'a', 'OJ', 'aaaaaaaa'),
+(21, 'RC50', 2004, 'a', 'EJ', ''),
+(22, '441', 2004, 'a', '', 'jjjjjjjjjj'),
+(23, 'A76', 2004, 'a', 'OF', 'jjjjjjjjjj'),
+(24, 'A76', 2004, 'm', 'EJ', 'hhhhhhhhhhhhhhhkkk'),
+(25, 'P2', 2004, 'a', 'OJ', 'mmmmmmmmmmmmkkooolll'),
+(26, 'I08', 2004, 'a', 'EJ', 'aaaaaaaaaaaa');
+
+INSERT INTO `ex_tot` (`id`, `aula`, `dia`, `hora`, `duracion`) VALUES
+(19, '2', '2004-06-07', '11:00:00', '00:00:00'),
+(20, '2', '2004-06-07', '13:00:00', '00:00:00'),
+(21, '1', '2004-06-07', '13:00:00', '00:00:00'),
+(22, '2', '2004-06-07', '15:00:00', '00:00:00'),
+(23, '2', '2004-02-03', '12:00:00', '00:00:00'),
+(24, '2', '2004-06-09', '12:00:00', '00:00:00'),
+(25, '1', '2004-06-08', '11:00:00', '00:00:00'),
+(26, '2', '2004-06-03', '11:00:00', '00:00:00');
 
 INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('adios', 'Adios <nombre>, que tengas un buen día.', 'Adeu <nombre>, que tingues un bon dìa.', 'Bye <nombre>'),
@@ -1498,6 +2322,7 @@ INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('msagent1', 'Confirmar que se desea desactivar Microsoft Agent', 'Confirmar que se desea desactivar Microsoft Agent', 'Confirmar que se desea desactivar Microsoft Agent'),
 ('msagent2', 'Has activado el ayudante (agente). Si quieres usar otro y es la primera vez que lo haces, has de INSTALARLO antes mediante el enlace correspondiente. Luego ya puedes elegirlo pinchando en su icono.', 'Has activat l\'ajudant (agent). Si vols usar un altre i és la primera vegada que ho fas, has d\'INSTAL·LAR-HO abans per mitjà de l\'enllaç corresponent. Després ja pots triar-ho punxant en el seu icona.', 'You have enabled the assistant (agente). If you want to use another one and is the first time you do it, you have to INSTALL IT before by the correspondent link. After this you can choose it by clicking on its icon.'),
 ('msagent3', 'Si quieres usar un ayudante y es la primera vez que lo haces, has de INSTALARLO antes mediante el enlace correspondiente. Luego ya puedes elegirlo pinchando en su icono.', 'Si quieres usar un ayudante y es la primera vez que lo haces, has de INSTALARLO antes mediante el enlace correspondiente. Luego ya puedes elegirlo pinchando en su icono.', 'Si quieres usar un ayudante y es la primera vez que lo haces, has de INSTALARLO antes mediante el enlace correspondiente. Luego ya puedes elegirlo pinchando en su icono.');
+
 INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('msagent4', 'EL AYUDANTE (agente) ESTÁ ACTIVO. PINCHA SOBRE ÉL PARA DESACTIVARLO O SOBRE OTRO PARA ELEGIRLO.', 'EL AYUDANTE (agente) ESTÁ ACTIVO. PINCHA SOBRE ÉL PARA DESACTIVARLO O SOBRE OTRO PARA ELEGIRLO.', 'EL AYUDANTE (agente) ESTÁ ACTIVO. PINCHA SOBRE ÉL PARA DESACTIVARLO O SOBRE OTRO PARA ELEGIRLO.'),
 ('msagent5', 'El Ayudante (agente) está desactivado. Pincha sobre él para activarlo.', 'L\'Ajudant (agente) està desactivat. Punxa sobre ell per a activar-ho.', 'The assistant (agente) is disabled. Click on him to enable.'),
@@ -1844,6 +2669,7 @@ INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('rec5sg', 'Recuento parcial cada 5 minutos', 'Recuento parcial cada 5 minutos', 'Recuento parcial  cada 5 minutos'),
 ('megusta', 'me gusta', 'me gusta', 'like'),
 ('nomegusta', 'no me gusta', 'no me gusta', 'don\'t like');
+
 INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('like1', 'me gusta', 'me gusta', 'like'),
 ('like2', 'no me gusta', 'no me gusta', 'don\'t like'),
@@ -1917,259 +2743,11 @@ INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('demologin1', 'Entra directamente en modo demostración, sin usuario ni contraseña:', 'Entra directament en mode demostració, sense usuari ni contrasenya:', 'Enter demo mode directly, without a username or password:'),
 ('demologin2', 'O bien accede con tu usuario y contraseña:', 'O bé accedix amb el teu usuari i contrasenya:', 'Or sign in with your username and password:');
 
---
--- Índices para tablas volcadas
---
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `invent`
---
-
-CREATE TABLE `invent` (
-  `row_id` int(11) NOT NULL,
-  `proveed` char(45) DEFAULT NULL,
-  `codigo` int(11) NOT NULL DEFAULT 0,
-  `artic` char(30) DEFAULT NULL,
-  `situaci_n` char(10) DEFAULT NULL,
-  `fechap` date DEFAULT NULL,
-  `fechar` date DEFAULT NULL,
-  `p_coste` double DEFAULT NULL,
-  `destino` char(10) DEFAULT NULL,
-  `tienda` char(15) DEFAULT NULL,
-  `n_ped` int(11) NOT NULL DEFAULT 0,
-  `color` char(15) DEFAULT NULL,
-  `modd` char(15) DEFAULT NULL,
-  `medida` char(15) DEFAULT NULL,
-  `tipo` char(30) DEFAULT NULL,
-  `facrec` char(10) DEFAULT NULL,
-  `pvp` double DEFAULT NULL,
-  `observainv` char(100) DEFAULT NULL,
-  `abonodev` double DEFAULT NULL,
-  `margenesp` double DEFAULT NULL,
-  `sistema` char(15) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `iva`
---
-
-CREATE TABLE `iva` (
-  `n` int(3) NOT NULL,
-  `iva` decimal(5,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `mailrec`
---
-
-CREATE TABLE `mailrec` (
-  `id` int(10) NOT NULL,
-  `date` datetime NOT NULL,
-  `de` int(10) NOT NULL,
-  `para` varchar(255) NOT NULL,
-  `topic` varchar(255) NOT NULL,
-  `text` longtext NOT NULL,
-  `attach` varchar(255) NOT NULL,
-  `typeattach` varchar(255) NOT NULL,
-  `curso` int(4) NOT NULL,
-  `area` varchar(4) NOT NULL,
-  `attachfich` longblob NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `mandoadist`
---
-
-CREATE TABLE `mandoadist` (
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `grupo` varchar(4) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `click` int(1) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `mandotw`
---
-
-CREATE TABLE `mandotw` (
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `grupo` varchar(4) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `mensaje` varchar(255) NOT NULL,
-  `fecha` datetime NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `maquinas`
---
-
-CREATE TABLE `maquinas` (
-  `id` int(5) NOT NULL,
-  `ip` char(15) NOT NULL DEFAULT '',
-  `nombre` char(255) DEFAULT NULL,
-  `saludo` char(255) DEFAULT NULL,
-  `autorizado` int(1) NOT NULL DEFAULT 0,
-  `obs` char(255) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `merlinhabla`
---
-
-CREATE TABLE `merlinhabla` (
-  `frase` varchar(255) NOT NULL,
-  `zodiaco` varchar(15) NOT NULL,
-  `cumpleanos` int(1) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `decir` int(1) NOT NULL,
-  `accion` varchar(50) NOT NULL,
-  `mover` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `message`
---
-
-CREATE TABLE `message` (
-  `id` int(11) NOT NULL,
-  `usuid` int(10) NOT NULL DEFAULT 0,
-  `parausuid` int(10) NOT NULL DEFAULT 0,
-  `isread` varchar(4) NOT NULL DEFAULT '0',
-  `message` longtext DEFAULT NULL,
-  `date` datetime DEFAULT NULL,
-  `tamatach` int(20) NOT NULL DEFAULT 0,
-  `tipoatach` varchar(255) NOT NULL DEFAULT '',
-  `nomatach` text NOT NULL,
-  `attachment` longblob DEFAULT NULL,
-  `aviso` char(1) NOT NULL DEFAULT '',
-  `reid` int(10) NOT NULL,
-  `resp` int(10) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `message_histo`
---
-
-CREATE TABLE `message_histo` (
-  `id` int(11) NOT NULL DEFAULT 0,
-  `usuid` int(10) NOT NULL DEFAULT 0,
-  `parausuid` int(10) NOT NULL DEFAULT 0,
-  `isread` varchar(4) NOT NULL DEFAULT '0',
-  `message` longtext DEFAULT NULL,
-  `date` datetime DEFAULT NULL,
-  `tamatach` int(20) NOT NULL DEFAULT 0,
-  `tipoatach` varchar(255) NOT NULL DEFAULT '',
-  `nomatach` text NOT NULL,
-  `attachment` longblob DEFAULT NULL,
-  `aviso` char(1) NOT NULL DEFAULT '',
-  `reid` int(10) NOT NULL,
-  `resp` int(10) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `message_usus`
---
-
-CREATE TABLE `message_usus` (
-  `usuid` int(10) NOT NULL DEFAULT 0,
-  `parausuid` int(10) NOT NULL DEFAULT 0,
-  `usuid1` int(2) NOT NULL,
-  `parausuid1` int(2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci PACK_KEYS=1;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `noticias`
---
-
-CREATE TABLE `noticias` (
-  `id` int(10) NOT NULL,
-  `visible` int(1) NOT NULL DEFAULT 0,
-  `mostrar` int(1) NOT NULL DEFAULT 0,
-  `tablon` int(1) NOT NULL DEFAULT 0,
-  `dia` date NOT NULL DEFAULT '0000-00-00',
-  `hora` time NOT NULL DEFAULT '00:00:00',
-  `titulaci` varchar(5) NOT NULL DEFAULT '',
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL DEFAULT '0',
-  `grupo` varchar(4) NOT NULL,
-  `autor` int(10) NOT NULL DEFAULT 0,
-  `descripcion` varchar(255) NOT NULL DEFAULT '',
-  `detalle` longtext NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podareagruposa`
---
-
-CREATE TABLE `podareagruposa` (
-  `area` varchar(4) NOT NULL,
-  `cod` varchar(6) NOT NULL,
-  `grupo` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podareas`
---
-
-CREATE TABLE `podareas` (
-  `codarea` varchar(4) NOT NULL,
-  `area` varchar(254) DEFAULT NULL,
-  `atencion` varchar(255) NOT NULL,
-  `atenciontodos` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podareas`
---
-
 INSERT INTO `podareas` (`codarea`, `area`, `atencion`, `atenciontodos`) VALUES
 ('1', 'Neuroestética Cuántica Aplicada', '', ''),
 ('2', 'Antropología de Universos Paralelos', '', ''),
 ('3', 'Filosofía Experimental del Silencio Digital', '', ''),
 ('4', 'Cibersentido y Ecosistemas de Afecto\r\n', '', '');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podasignaturas`
---
-
-CREATE TABLE `podasignaturas` (
-  `cod` varchar(15) NOT NULL,
-  `asignatura` varchar(254) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podasignaturas`
---
 
 INSERT INTO `podasignaturas` (`cod`, `asignatura`) VALUES
 ('100', 'Cibernética Fractal'),
@@ -2291,79 +2869,8 @@ INSERT INTO `podasignaturas` (`cod`, `asignatura`) VALUES
 ('Z99', 'Música Fractal'),
 ('ZSOMI', 'Tecnología Etérea');
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcargos`
---
-
-CREATE TABLE `podcargos` (
-  `cod` varchar(4) NOT NULL,
-  `tipo` char(150) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcargos`
---
-
 INSERT INTO `podcargos` (`cod`, `tipo`) VALUES
 ('1', 'Cargo 1');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursoareagruposa`
---
-
-CREATE TABLE `podcursoareagruposa` (
-  `curso` varchar(4) NOT NULL,
-  `area` varchar(4) NOT NULL,
-  `cod` varchar(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursoasigna`
---
-
-CREATE TABLE `podcursoasigna` (
-  `curso` varchar(15) NOT NULL,
-  `asigna` varchar(15) NOT NULL,
-  `responsabl` int(10) NOT NULL,
-  `cursoasi` int(1) NOT NULL,
-  `tipo` varchar(20) NOT NULL,
-  `gic` int(1) NOT NULL DEFAULT 0,
-  `gc` int(1) NOT NULL DEFAULT 0,
-  `logo` varchar(50) NOT NULL DEFAULT '',
-  `tipasig` int(1) NOT NULL DEFAULT 0,
-  `altalibre` int(1) NOT NULL DEFAULT 0,
-  `patronmail` varchar(20) NOT NULL DEFAULT '',
-  `inactiva` int(1) NOT NULL DEFAULT 0,
-  `creditost` decimal(5,2) NOT NULL,
-  `creditosp` decimal(5,2) NOT NULL,
-  `creditoste` decimal(5,2) NOT NULL,
-  `creditospr` decimal(5,2) NOT NULL,
-  `creditosl` decimal(5,2) NOT NULL,
-  `creditoss` decimal(5,2) NOT NULL,
-  `creditostu` decimal(5,2) NOT NULL,
-  `creditose` decimal(5,2) NOT NULL,
-  `creditos` decimal(5,2) NOT NULL,
-  `creditosects` decimal(5,2) NOT NULL,
-  `ctxasignar` decimal(5,2) NOT NULL,
-  `cpxasignar` decimal(5,2) NOT NULL,
-  `ctexasignar` decimal(10,2) NOT NULL,
-  `cprxasignar` decimal(10,2) NOT NULL,
-  `clxasignar` decimal(10,2) NOT NULL,
-  `csxasignar` decimal(10,2) NOT NULL,
-  `ctuxasignar` decimal(10,2) NOT NULL,
-  `cexasignar` decimal(10,2) NOT NULL,
-  `grupoa` int(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcursoasigna`
---
 
 INSERT INTO `podcursoasigna` (`curso`, `asigna`, `responsabl`, `cursoasi`, `tipo`, `gic`, `gc`, `logo`, `tipasig`, `altalibre`, `patronmail`, `inactiva`, `creditost`, `creditosp`, `creditoste`, `creditospr`, `creditosl`, `creditoss`, `creditostu`, `creditose`, `creditos`, `creditosects`, `ctxasignar`, `cpxasignar`, `ctexasignar`, `cprxasignar`, `clxasignar`, `csxasignar`, `ctuxasignar`, `cexasignar`, `grupoa`) VALUES
 ('', 'P06', 0, 0, '', 0, 1, '', 0, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
@@ -2670,6 +3177,7 @@ INSERT INTO `podcursoasigna` (`curso`, `asigna`, `responsabl`, `cursoasi`, `tipo
 ('2014', 'SRB001', 1, 1, 'Troncal', 0, 0, '', 1, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
 ('2014', 'SRD508', 1, 1, 'Troncal', 0, 0, '', 1, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
 ('2014', 'TU0939', 0, 4, 'Troncal', 0, 0, '', 1, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0);
+
 INSERT INTO `podcursoasigna` (`curso`, `asigna`, `responsabl`, `cursoasi`, `tipo`, `gic`, `gc`, `logo`, `tipasig`, `altalibre`, `patronmail`, `inactiva`, `creditost`, `creditosp`, `creditoste`, `creditospr`, `creditosl`, `creditoss`, `creditostu`, `creditose`, `creditos`, `creditosects`, `ctxasignar`, `cpxasignar`, `ctexasignar`, `cprxasignar`, `clxasignar`, `csxasignar`, `ctuxasignar`, `cexasignar`, `grupoa`) VALUES
 ('2015', '1010', 8578, 1, 'Troncal', 0, 0, '', 1, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
 ('2015', '176', 2146, 0, 'Troncal', 0, 0, '', 1, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
@@ -2902,39 +3410,6 @@ INSERT INTO `podcursoasigna` (`curso`, `asigna`, `responsabl`, `cursoasi`, `tipo
 ('2023', 'X01', 1117, 4, 'Troncal', 0, 0, '', 2, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
 ('2023', 'ZSOMI', 1117, 0, 'Troncal', 0, 0, '', 2, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0),
 ('3', 'RC33', 0, 0, '', 0, 0, '', 2, 0, '', 0, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursoasignaarea`
---
-
-CREATE TABLE `podcursoasignaarea` (
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `area` varchar(4) NOT NULL,
-  `ct` decimal(5,2) NOT NULL,
-  `cp` decimal(5,2) NOT NULL,
-  `cte` decimal(5,2) NOT NULL,
-  `cpr` decimal(5,2) NOT NULL,
-  `cl` decimal(5,2) NOT NULL,
-  `cs` decimal(5,2) NOT NULL,
-  `ctu` decimal(5,2) NOT NULL,
-  `ce` decimal(5,2) NOT NULL,
-  `ctxa` decimal(5,2) NOT NULL,
-  `cpxa` decimal(5,2) NOT NULL,
-  `ctexa` decimal(5,2) NOT NULL,
-  `cprxa` decimal(5,2) NOT NULL,
-  `clxa` decimal(5,2) NOT NULL,
-  `csxa` decimal(5,2) NOT NULL,
-  `ctuxa` decimal(5,2) NOT NULL,
-  `cexa` decimal(5,2) NOT NULL,
-  `grupoa` varchar(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcursoasignaarea`
---
 
 INSERT INTO `podcursoasignaarea` (`asigna`, `curso`, `area`, `ct`, `cp`, `cte`, `cpr`, `cl`, `cs`, `ctu`, `ce`, `ctxa`, `cpxa`, `ctexa`, `cprxa`, `clxa`, `csxa`, `ctuxa`, `cexa`, `grupoa`) VALUES
 ('P06', '', '1', 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
@@ -3349,6 +3824,7 @@ INSERT INTO `podcursoasignaarea` (`asigna`, `curso`, `area`, `ct`, `cp`, `cte`, 
 ('AE1042', '2019', '1', 6.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
 ('C49', '2019', '1', 5.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 4.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
 ('EE1017', '2019', '1', 5.00, 4.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 5.00, 1.95, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, '');
+
 INSERT INTO `podcursoasignaarea` (`asigna`, `curso`, `area`, `ct`, `cp`, `cte`, `cpr`, `cl`, `cs`, `ctu`, `ce`, `ctxa`, `cpxa`, `ctexa`, `cprxa`, `clxa`, `csxa`, `ctuxa`, `cexa`, `grupoa`) VALUES
 ('MED', '2019', '1', 2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
 ('P16', '2019', '1', 5.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
@@ -3480,22 +3956,6 @@ INSERT INTO `podcursoasignaarea` (`asigna`, `curso`, `area`, `ct`, `cp`, `cte`, 
 ('X01', '2023', '1', 1.00, 0.00, 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
 ('ZSOMI', '2023', '1', 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, -2.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, ''),
 ('RC33', '3', '1', 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, '');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursoasignatit`
---
-
-CREATE TABLE `podcursoasignatit` (
-  `curso` varchar(4) NOT NULL,
-  `asigna` varchar(15) NOT NULL,
-  `tit` varchar(5) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcursoasignatit`
---
 
 INSERT INTO `podcursoasignatit` (`curso`, `asigna`, `tit`) VALUES
 ('', 'P06', 'P'),
@@ -4033,22 +4493,6 @@ INSERT INTO `podcursoasignatit` (`curso`, `asigna`, `tit`) VALUES
 ('2023', 'ZSOMI', 'Z'),
 ('3', 'RC33', 'RC');
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursocargos`
---
-
-CREATE TABLE `podcursocargos` (
-  `curso` varchar(4) NOT NULL,
-  `codcargo` varchar(4) NOT NULL,
-  `creditos` decimal(6,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcursocargos`
---
-
 INSERT INTO `podcursocargos` (`curso`, `codcargo`, `creditos`) VALUES
 ('', '1', 0.00),
 ('1', '1', 0.00),
@@ -4065,24 +4509,6 @@ INSERT INTO `podcursocargos` (`curso`, `codcargo`, `creditos`) VALUES
 ('2009', '1', 0.00),
 ('2010', '1', 0.00),
 ('3', '1', 0.00);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podcursofigura`
---
-
-CREATE TABLE `podcursofigura` (
-  `curso` varchar(4) NOT NULL,
-  `codfigura` varchar(4) NOT NULL,
-  `creditos` decimal(6,2) DEFAULT NULL,
-  `creditosmin` decimal(6,2) NOT NULL,
-  `tiempo` int(1) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podcursofigura`
---
 
 INSERT INTO `podcursofigura` (`curso`, `codfigura`, `creditos`, `creditosmin`, `tiempo`) VALUES
 ('', '1', NULL, 0.00, 0),
@@ -4200,21 +4626,6 @@ INSERT INTO `podcursofigura` (`curso`, `codfigura`, `creditos`, `creditosmin`, `
 ('2023', '9', 16.00, 6.00, 2),
 ('3', '1', NULL, 0.00, 0);
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podfiguras`
---
-
-CREATE TABLE `podfiguras` (
-  `cod` varchar(4) NOT NULL,
-  `figura` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podfiguras`
---
-
 INSERT INTO `podfiguras` (`cod`, `figura`) VALUES
 ('1', 'No Definido'),
 ('2', 'Titular de Universidad'),
@@ -4225,35 +4636,6 @@ INSERT INTO `podfiguras` (`cod`, `figura`) VALUES
 ('7', 'Ayudante Doctor'),
 ('8', 'Asociado'),
 ('9', 'Personal investigador en formación');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podpaneles`
---
-
-CREATE TABLE `podpaneles` (
-  `n` int(10) NOT NULL,
-  `activo` int(1) NOT NULL,
-  `nombre` varchar(255) NOT NULL,
-  `profesores` text NOT NULL,
-  `recursos` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `podtitulacion`
---
-
-CREATE TABLE `podtitulacion` (
-  `cod` varchar(5) NOT NULL,
-  `titulacion` varchar(254) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `podtitulacion`
---
 
 INSERT INTO `podtitulacion` (`cod`, `titulacion`) VALUES
 ('1', 'Grado en Ciencias Fantásticas Aplicadas'),
@@ -4311,193 +4693,6 @@ INSERT INTO `podtitulacion` (`cod`, `titulacion`) VALUES
 ('X', 'Ingeniería en Estética Expandida'),
 ('Z', 'Ingeniería Cibernética Avanzada');
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `pracenti`
---
-
-CREATE TABLE `pracenti` (
-  `n` int(10) NOT NULL,
-  `pais` varchar(50) NOT NULL,
-  `nombre` varchar(100) NOT NULL,
-  `ambgeo` varchar(100) NOT NULL,
-  `sector` varchar(100) NOT NULL,
-  `numemp` varchar(100) NOT NULL,
-  `paisactu` varchar(100) NOT NULL,
-  `calle` varchar(100) NOT NULL,
-  `localidad` varchar(100) NOT NULL,
-  `codpos` varchar(100) NOT NULL,
-  `tf` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `web` varchar(100) NOT NULL,
-  `responom` varchar(100) NOT NULL,
-  `respocargo` varchar(100) NOT NULL,
-  `respodep` varchar(100) NOT NULL,
-  `supervinom` varchar(100) NOT NULL,
-  `supervicargo` varchar(100) NOT NULL,
-  `supervidep` varchar(100) NOT NULL,
-  `plazadescrip` longtext NOT NULL,
-  `plazatitreque` varchar(100) NOT NULL,
-  `plazaidiomas` varchar(100) NOT NULL,
-  `plazaotros` varchar(100) NOT NULL,
-  `localizplaza` varchar(100) NOT NULL,
-  `numplazas` varchar(100) NOT NULL,
-  `mesini` varchar(100) NOT NULL,
-  `desarrpract` varchar(100) NOT NULL,
-  `horario` varchar(100) NOT NULL,
-  `ayudaec` varchar(100) NOT NULL,
-  `ayudacanti` varchar(100) NOT NULL,
-  `ayudatipo` varchar(100) NOT NULL,
-  `alojamiento` varchar(100) NOT NULL,
-  `recuestudiante` varchar(100) NOT NULL,
-  `insercionpost` varchar(100) NOT NULL,
-  `obs` longtext NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `profcurareafigura`
---
-
-CREATE TABLE `profcurareafigura` (
-  `profeid` int(10) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `area` varchar(4) NOT NULL,
-  `figura` int(10) NOT NULL,
-  `doctor` int(1) NOT NULL,
-  `credmax` decimal(6,2) NOT NULL,
-  `credmin` decimal(6,2) NOT NULL,
-  `credasignados` decimal(5,2) NOT NULL,
-  `credasignadosn` decimal(10,2) NOT NULL,
-  `examenes` varchar(30) NOT NULL,
-  `exacum` varchar(30) NOT NULL,
-  `n_prof` varchar(30) NOT NULL,
-  `obs` varchar(255) NOT NULL,
-  `obs2` varchar(255) NOT NULL,
-  `mail2` varchar(50) NOT NULL,
-  `telefono1` varchar(15) NOT NULL,
-  `telefono` varchar(15) NOT NULL,
-  `despacho` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `profecargos`
---
-
-CREATE TABLE `profecargos` (
-  `curso` varchar(4) NOT NULL,
-  `profeid` int(10) NOT NULL,
-  `cargo` varchar(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `profvotar`
---
-
-CREATE TABLE `profvotar` (
-  `id` int(10) NOT NULL,
-  `deid` int(10) NOT NULL,
-  `asicurgru` varchar(30) NOT NULL,
-  `activi` int(2) NOT NULL,
-  `materia` int(2) NOT NULL,
-  `asist` int(2) NOT NULL,
-  `fecha` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `recurgen`
---
-
-CREATE TABLE `recurgen` (
-  `id` int(11) NOT NULL,
-  `titulaci` varchar(5) NOT NULL DEFAULT '',
-  `asigna` varchar(15) NOT NULL DEFAULT '',
-  `curso` varchar(4) NOT NULL DEFAULT '',
-  `grupo` varchar(4) NOT NULL,
-  `usuid` int(10) NOT NULL DEFAULT 0,
-  `descrip` longtext DEFAULT NULL,
-  `date` datetime NOT NULL,
-  `tamatach` int(20) NOT NULL DEFAULT 0,
-  `tipoatach` varchar(255) NOT NULL DEFAULT '',
-  `nomatach` text NOT NULL,
-  `attachment` longblob DEFAULT NULL,
-  `invisible` int(1) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `social`
---
-
-CREATE TABLE `social` (
-  `id` int(20) NOT NULL,
-  `fecha` datetime NOT NULL,
-  `fmodif` datetime NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `tabla` varchar(60) NOT NULL,
-  `relid` int(20) NOT NULL,
-  `titulaci` varchar(5) NOT NULL,
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `grupo` varchar(4) NOT NULL,
-  `sologrupotrab` int(1) NOT NULL,
-  `engrupotrab` int(10) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `socialmgnmg`
---
-
-CREATE TABLE `socialmgnmg` (
-  `tabla` varchar(10) NOT NULL,
-  `Id` int(20) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `mgnmg` int(1) NOT NULL,
-  `fecha` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `social_fotos`
---
-
-CREATE TABLE `social_fotos` (
-  `id` int(20) NOT NULL,
-  `tipo` varchar(20) NOT NULL,
-  `fichfoto` longblob NOT NULL,
-  `thumb` longblob NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `social_textos`
---
-
-CREATE TABLE `social_textos` (
-  `id` int(20) NOT NULL,
-  `usuid` int(10) NOT NULL,
-  `texto` mediumtext NOT NULL,
-  `comentarioaid` int(10) NOT NULL,
-  `fecha` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `social_textos`
---
-
 INSERT INTO `social_textos` (`id`, `usuid`, `texto`, `comentarioaid`, `fecha`) VALUES
 (7, 1, 'muy bonita', 1, '2012-12-01 12:56:27'),
 (8, 306, 'escribo algo', 0, '2012-12-01 13:12:20'),
@@ -4508,1282 +4703,19 @@ INSERT INTO `social_textos` (`id`, `usuid`, `texto`, `comentarioaid`, `fecha`) V
 (13, 8300, '“libre como en libertad, no como en cerveza gratis“', 0, '2015-04-15 08:37:20'),
 (14, 8220, 'Cerveza gratis :)', 74700, '2015-04-15 08:38:46');
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `tareas`
---
-
-CREATE TABLE `tareas` (
-  `id` int(10) NOT NULL,
-  `fecha` datetime NOT NULL,
-  `usuario` int(10) NOT NULL,
-  `resumen` varchar(50) NOT NULL,
-  `detalle` longtext NOT NULL,
-  `adjunto` longblob NOT NULL,
-  `tipoadj` varchar(255) NOT NULL,
-  `nomadj` varchar(255) NOT NULL,
-  `solucion` longtext NOT NULL,
-  `estado` int(1) NOT NULL,
-  `motivocierre` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `tempo`
---
-
-CREATE TABLE `tempo` (
-  `usu_id` int(10) NOT NULL DEFAULT 0,
-  `vinculos` int(10) NOT NULL DEFAULT 0,
-  `asigna` char(15) DEFAULT NULL,
-  `curso` varchar(4) NOT NULL,
-  `grupo` varchar(1) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `tempoestadis`
---
-
-CREATE TABLE `tempoestadis` (
-  `id` int(10) NOT NULL,
-  `asigna` varchar(15) NOT NULL,
-  `curso` varchar(4) NOT NULL,
-  `grupo` varchar(4) NOT NULL,
-  `ultimetarea` datetime NOT NULL,
-  `notatot` decimal(4,2) NOT NULL,
-  `aprobado` varchar(1) NOT NULL,
-  `tacumulado` int(15) DEFAULT NULL,
-  `ultiacceso` datetime DEFAULT NULL,
-  `numvalorfich` int(11) DEFAULT NULL,
-  `mediafich` decimal(6,2) DEFAULT NULL,
-  `desvtipfic` decimal(6,2) DEFAULT NULL,
-  `numvalorvid` int(11) DEFAULT NULL,
-  `mediavid` decimal(6,2) DEFAULT NULL,
-  `desvtipvid` decimal(6,2) DEFAULT NULL,
-  `numvisitas` int(11) DEFAULT NULL,
-  `numvinc` int(5) NOT NULL,
-  `coment` int(5) NOT NULL,
-  `numvincvot` int(5) NOT NULL,
-  `notaemi` decimal(4,2) NOT NULL,
-  `desvtipemi` decimal(4,2) NOT NULL,
-  `numvotrec` int(5) NOT NULL,
-  `nota` decimal(4,2) NOT NULL,
-  `desvtip` decimal(4,2) NOT NULL,
-  `forowri` int(4) NOT NULL,
-  `forochar` int(10) NOT NULL,
-  `forovrec` int(4) NOT NULL,
-  `fororecmed` decimal(4,2) NOT NULL,
-  `fororecds` decimal(4,2) NOT NULL,
-  `forovemi` int(4) NOT NULL,
-  `foroemimed` decimal(4,2) NOT NULL,
-  `foroemids` decimal(4,2) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `tempoestadis`
---
-
 INSERT INTO `tempoestadis` (`id`, `asigna`, `curso`, `grupo`, `ultimetarea`, `notatot`, `aprobado`, `tacumulado`, `ultiacceso`, `numvalorfich`, `mediafich`, `desvtipfic`, `numvalorvid`, `mediavid`, `desvtipvid`, `numvisitas`, `numvinc`, `coment`, `numvincvot`, `notaemi`, `desvtipemi`, `numvotrec`, `nota`, `desvtip`, `forowri`, `forochar`, `forovrec`, `fororecmed`, `fororecds`, `forovemi`, `foroemimed`, `foroemids`) VALUES
 (1, '', '', '', '0000-00-00 00:00:00', 0.00, '', 30039663, '2025-07-16 11:46:21', 0, 0.00, 0.00, 0, 0.00, 0.00, 9980, 0, 0, 0, 0.00, 0.00, 0, 0.00, 0.00, 0, 0, 0, 0.00, 0.00, 0, 0.00, 0.00);
 
--- --------------------------------------------------------
+INSERT INTO `usuarios` (`id`, `tipo`, `privacidad`, `usuario`, `password`, `passwordinicial`, `passwordinicial_borrar`, `ipalta`, `mail`, `alumnon`, `alumnoa`, `ppersonal`, `ocupacion`, `titul`, `universi`, `convocatoria`, `sexo`, `fnaci`, `pareja`, `interesante`, `wow`, `amistad`, `competencias`, `mas`, `fecha`, `numvinc`, `coment`, `numvincvot`, `numvotrec`, `nota`, `desvtip`, `ip`, `fechaalta`, `fechalogin`, `tultimo`, `tacumulado`, `recarga`, `autorizado`, `texto`, `foto`, `video`, `video1`, `msagent`, `rooms`, `iconos`, `reg_time`, `dni`, `pais`, `provincia`, `direccion`, `codpos`, `localidad`, `saludo0`, `saludo1`, `buscar`, `rotos`, `tfmovil`, `tfmovil1`, `ultasigna`, `ultcurso`, `ultgrupo`, `dateformat`, `confoto`, `callto`, `callto1`, `perm`, `numvisitas`, `menugen`, `menuasi`, `menupers`, `menuon`, `vozi`, `voz`, `estado`, `calc`, `menu`, `tokbox`, `autonoti`, `autocomen`, `fechabaja`, `codigo1`, `codigo2`, `codigo3`, `codigo4`, `curriculum`, `menusimple`, `priventwit`, `espeak`, `recordar`, `otrospics`, `otrosvideos`, `geo`, `colores`, `hsmremind`, `mesiento`, `estoy`, `pacadem`, `mensaje`, `despacho`, `telefono`, `profpanel`, `pass_hash`, `idioma`, `modofoto`) VALUES
+(1, 'P', 0, 'agrandio', 'xxxxx', '', '', '', '1@gmail.com', 'Antonio', 'Torrefacto Morales', '', 'Profesor', 'Doctor', '', '', 'h', '1959-02-07', 's', 'Desde joven me interesó el esoterismo, considerado como una especie de \'\'sabiduría eterna\'\' que describe la realidad oculta tras la percepción corriente. La mayoría de mis orientaciones en docencia e investigación tienen este marco conceptual como trasfondo. Llegué a ello estudiando primero astrología y cosas de OVNIS y, la verdad, he dedicado y sigo dedicando, mucho tiempo a su estudio. En pocas palabras, todo es un universo vibratorio y armónico, matemáticamente caótico, la materia y la muerte son ilusiones, el miedo y las creencias son las semillas de la corrupción. Y, aunque las religiones la han cagado con estas dos cosas, hablaban de una realidad que siempre ha estado ahí, dentro y fuera de uno mismo.', 'Sin darme cuenta, siempre voy por todas partes cantando. Mis compas de Universidad me dicen que saben que estoy porque me oyen cantar por los pasillos. El lenguaje más perfecto del universo es la música, me enferman los que desafinan en los karaokes. A los 15 años quería ser cantante. Daba recitales en muchos sitios y, acompañándome con una guitarra, cantaba a mi favorito Bob Dylan, a Leonard Cohen y a Neil Young. Hasta compuse 10 o 12 canciones propias. Hoy, como un alumno me dijo: \'\'iba para cantante y me quedé en profesor\'\'. Ya sólo canto en los karaokes snifff ¡¡triste vida!!  Si queréis saber más sobre mi, visitad mi página personal en www.antoniograndio.com', 's', 'Informática, TICC\'s, Esoterismo, Autorrealización, Espiritualidad', 'Me apasionan las tecnologías de la información, conocimiento y comunicación aplicadas a las organizaciones y a la interacción humana. Creo que \r\nentramos en un mundo virtual y que es interesante acelerar la entrada en \r\nél.', '2025-07-16 11:50:51', 0, 0, 0, 0, 0.00, 0.00, '::1', '0000-00-00', '2025-07-16 11:46:21', 7470, 30039663, 0, 10, '', 'agrandio.jpg', '', 'http://www.youtube.com/v/Kh2CXrqaIkU', 'merlin', '', 'nuvola', 1083260897, '18916345H', 'España', 'Castellón', '','00000', 'Castellón', '¡Hola Antonio! ¡Ya está aquí tu genio para currar para ti! ¡dueño mío! Es que eres mi humano preferido. Estaba durmiendo dentro de la lámpara pero si me llamas, aquí estoy.', 'Adios Antonio, hasta pronto. Me voy a dormir dentro de la lámpara otra vez. Te echaré de menos.', 'motivación', 0,600000000, '0', 'RL0945', '2020', 'A', '%d/%m/%Y', 0, 'agrandio1', 1, 5, 9980, 1, 1, 1, 1, '', '', 1, '', 1, '<object type=\"application/x-shockwave-flash\" data=\"http://www.tokbox.com/f/6xrZEepwNd\" width=\"428\" height=\"207\"><param name=\"movie\" value=\"http://www.tokbox.com/f/6xrZEepwNd\"></param></object><div style=\"text-align: center;\">Get your own TokBox at <a href=\"http://tokbox.com/?e=\" target=\"_blank\">www.tokbox.com</a>.</div><img style=\"visibility:hidden;width:0px;height:0px;\" border=0 width=0 height=0 src=\"http://counters.gigya.com/wildfire/CIMP/Jmx0PTExOTA1NjYwNjgxNjAmcHQ9MTE5MDU2NjA3MTA0NCZwPTEzODUxJmQ9Jm49.jpg\" />', 1, 1, '0000-00-00 00:00:00', '<object classid=\"clsid:d27cdb6e-ae6d-11cf-96b8-444553540000\" width=\"480\" height=\"296\" id=\"utv20604\"><param name=\"flashvars\" value=\"autoplay=false&brand=embed&cid=9399288&v3=1\"/><param name=\"allowfullscreen\" value=\"true\"/><param name=\"allowscriptaccess\" value=\"always\"/><param name=\"movie\" value=\"http://www.ustream.tv/flash/viewer.swf\"/><embed flashvars=\"autoplay=false&brand=embed&cid=9399288&v3=1\" width=\"480\" height=\"296\" allowfullscreen=\"true\" allowscriptaccess=\"always\" id=\"utv20604\" name=\"utv_n_481114\" src=\"http://www.ustream.tv/flash/viewer.swf\" type=\"application/x-shockwave-flash\" /></object><br /><a href=\"http://www.ustream.tv/\" style=\"padding: 2px 0px 4px; width: 400px; background: #ffffff; display: block; color: #000000; font-weight: normal; font-size: 10px; text-decoration: underline; text-align: center;\" target=\"_blank\">Free live streaming by Ustream</a></p> <iframe width=\"468\" scrolling=\"no\" height=\"586\" frameborder=\"0\" style=\"border: 0px none transparent;\" src=\"http://www.ustream.tv/socialstream/9399288\"></iframe>', '<script src=\"http://widgets.twimg.com/j/2/widget.js\"></script>\r\n<script>\r\nnew TWTR.Widget({\r\n  version: 2,\r\n  type: \'profile\',\r\n  rpp: 4,\r\n  interval: 6000,\r\n  width: \'auto\',\r\n  height: 300,\r\n  theme: {\r\n    shell: {\r\n      background: \'#333333\',\r\n      color: \'#faf8dc\'\r\n    },\r\n    tweets: {\r\n      background: \'#000000\',\r\n      color: \'#e6fae9\',\r\n      links: \'#4aed05\'\r\n    }\r\n  },\r\n  features: {\r\n    scrollbar: true,\r\n    loop: false,\r\n    live: true,\r\n    hashtags: true,\r\n    timestamp: true,\r\n    avatars: false,\r\n    behavior: \'all\'\r\n  }\r\n}).render().setUser(\'agrandio\').start();\r\n</script>', '<!-- ++Begin Video Bar Wizard Generated Code++ -->\r\n  <!--\r\n  // Created with a Google AJAX Search Wizard\r\n  // http://code.google.com/apis/ajaxsearch/wizards.html\r\n  -->\r\n\r\n  <!--\r\n  // The Following div element will end up holding the actual videobar.\r\n  // You can place this anywhere on your page.\r\n  -->\r\n  <div id=\"videoBar-bar\">\r\n    <span style=\"color:#676767;font-size:11px;margin:10px;padding:4px;\">Loading...</span>\r\n  </div>\r\n\r\n  <!-- Ajax Search Api and Stylesheet\r\n  // Note: If you are already using the AJAX Search API, then do not include it\r\n  //       or its stylesheet again\r\n  -->\r\n  <script src=\"http://www.google.com/uds/api?file=uds.js&v=1.0&source=uds-vbw\"\r\n    type=\"text/javascript\"></script>\r\n  <style type=\"text/css\">\r\n    @import url(\"http://www.google.com/uds/css/gsearch.css\");\r\n  </style>\r\n\r\n  <!-- Video Bar Code and Stylesheet -->\r\n  <script type=\"text/javascript\">\r\n    window._uds_vbw_donotrepair = true;\r\n  </script>\r\n  <script src=\"http://www.google.com/uds/solutions/videobar/gsvideobar.js?mode=new\"\r\n    type=\"text/javascript\"></script>\r\n  <style type=\"text/css\">\r\n    @import url(\"http://www.google.com/uds/solutions/videobar/gsvideobar.css\");\r\n  </style>\r\n\r\n  <style type=\"text/css\">\r\n    .playerInnerBox_gsvb .player_gsvb {\r\n      width : 320px;\r\n      height : 260px;\r\n    }\r\n  </style>\r\n  <script type=\"text/javascript\">\r\n    function LoadVideoBar() {\r\n\r\n    var videoBar;\r\n    var options = {\r\n        largeResultSet : !false,\r\n        horizontal : false,\r\n        autoExecuteList : {\r\n          cycleTime : GSvideoBar.CYCLE_TIME_MEDIUM,\r\n          cycleMode : GSvideoBar.CYCLE_MODE_LINEAR,\r\n          executeList : [\"ytchannel:agrandio3\"]\r\n        }\r\n      }\r\n\r\n    videoBar = new GSvideoBar(document.getElementById(\"videoBar-bar\"),\r\n                              GSvideoBar.PLAYER_ROOT_FLOATING,\r\n                              options);\r\n    }\r\n    // arrange for this function to be called during body.onload\r\n    // event processing\r\n    GSearch.setOnLoadCallback(LoadVideoBar);\r\n  </script>\r\n<!-- ++End Video Bar Wizard Generated Code++ -->', '<script type=\"text/javascript\" src=\"http://feedjit.com/serve/?vv=639&tft=3&dd=0&wid=6ce1919ea715581c&pid=0&proid=0&bc=FFFFFF&tc=000000&brd1=012B6B&lnk=135D9E&hc=FFFFFF&hfc=2853A8&btn=C99700&ww=200&went=10\"></script><noscript><a href=\"http://feedjit.com/\">Feedjit Live Blog Stats</a></noscript>', '', '', 0, '', '*9af24f4f7455b64f658c1ed9b9935672', '', '', '39.9777828*-0.0424934', '#b7b75e*#ffffcc*#212121*#212121*#727272*#ffffcc*#825b4c*#da5a24*#727272*#825b4c*#ffffff*#ae8171*#825b4c*#e0d8d5*#f1edec*#ffffff', '0000-00-00 00:00:00', 'smile', '', 'https://www.uji.es/departaments/emp/base/estructura/personal?p_departamento=101&p_profesor=59628', 'Director del Departamento', 'JC1010DD 8539', '', 1,'$2y$12$Se2PV9wM09Tx97DqxrbAnOWj6HOSd.aI2vEV4b/q/qQEJJsuWC8Lm','c','c');
 
---
--- Estructura de tabla para la tabla `titcuradmi`
---
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
-CREATE TABLE `titcuradmi` (
-  `titulaci` varchar(5) NOT NULL DEFAULT '',
-  `curso` varchar(4) NOT NULL DEFAULT '0',
-  `usuid` int(10) NOT NULL DEFAULT 0,
-  `forospormail` int(1) NOT NULL DEFAULT 0,
-  `notispormail` int(1) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usosistema`
---
-
-CREATE TABLE `usosistema` (
-  `rowid` int(15) NOT NULL,
-  `entra` datetime NOT NULL,
-  `id` int(10) NOT NULL,
-  `sesion` varchar(255) NOT NULL,
-  `sale` datetime NOT NULL,
-  `ip` varchar(50) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usuarios`
---
-
-CREATE TABLE `usuarios` (
-  `id` int(10) NOT NULL,
-  `tipo` char(1) NOT NULL DEFAULT '',
-  `privacidad` int(1) NOT NULL DEFAULT 0,
-  `usuario` varchar(15) NOT NULL DEFAULT '',
-  `password` varchar(15) NOT NULL DEFAULT '',
-  `passwordinicial` varchar(15) NOT NULL DEFAULT '',
-  `passwordinicial_borrar` varchar(15) NOT NULL DEFAULT '',
-  `ipalta` varchar(15) NOT NULL DEFAULT '',
-  `mail` varchar(80) NOT NULL DEFAULT '',
-  `alumnon` varchar(80) NOT NULL DEFAULT '',
-  `alumnoa` varchar(100) NOT NULL DEFAULT '',
-  `ppersonal` varchar(100) DEFAULT NULL,
-  `ocupacion` varchar(255) NOT NULL,
-  `titul` varchar(100) NOT NULL DEFAULT '',
-  `universi` varchar(100) NOT NULL DEFAULT '0',
-  `convocatoria` char(2) NOT NULL DEFAULT '',
-  `sexo` char(1) NOT NULL DEFAULT '',
-  `fnaci` date NOT NULL DEFAULT '0000-00-00',
-  `pareja` char(1) NOT NULL DEFAULT '',
-  `interesante` text NOT NULL,
-  `wow` text NOT NULL,
-  `amistad` char(1) NOT NULL DEFAULT '',
-  `competencias` longtext NOT NULL,
-  `mas` longtext DEFAULT NULL,
-  `fecha` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `numvinc` int(5) DEFAULT NULL,
-  `coment` int(5) NOT NULL DEFAULT 0,
-  `numvincvot` int(5) NOT NULL DEFAULT 0,
-  `numvotrec` int(5) NOT NULL DEFAULT 0,
-  `nota` decimal(4,2) NOT NULL DEFAULT 0.00,
-  `desvtip` decimal(4,2) NOT NULL DEFAULT 0.00,
-  `ip` varchar(15) NOT NULL DEFAULT '',
-  `fechaalta` date NOT NULL DEFAULT '0000-00-00',
-  `fechalogin` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `tultimo` int(10) NOT NULL DEFAULT 0,
-  `tacumulado` int(10) NOT NULL DEFAULT 0,
-  `recarga` int(1) NOT NULL DEFAULT 0,
-  `autorizado` int(1) NOT NULL DEFAULT 0,
-  `texto` varchar(255) NOT NULL DEFAULT '',
-  `foto` varchar(50) NOT NULL DEFAULT '',
-  `video` varchar(50) NOT NULL DEFAULT '',
-  `video1` varchar(255) NOT NULL,
-  `msagent` varchar(10) NOT NULL DEFAULT '0',
-  `rooms` varchar(128) NOT NULL DEFAULT '',
-  `iconos` varchar(15) NOT NULL DEFAULT '',
-  `fondo` varchar(7) NOT NULL DEFAULT '',
-  `reg_time` int(11) NOT NULL DEFAULT 0,
-  `dni` varchar(50) NOT NULL DEFAULT '',
-  `pais` varchar(50) NOT NULL DEFAULT '',
-  `provincia` varchar(50) NOT NULL DEFAULT '',
-  `direccion` varchar(255) DEFAULT NULL,
-  `codpos` varchar(50) NOT NULL DEFAULT '',
-  `localidad` varchar(50) NOT NULL DEFAULT '',
-  `saludo0` varchar(255) NOT NULL DEFAULT '',
-  `saludo1` varchar(255) NOT NULL DEFAULT '',
-  `buscar` varchar(255) NOT NULL DEFAULT '',
-  `rotos` int(10) NOT NULL DEFAULT 0,
-  `tfmovil` int(15) NOT NULL DEFAULT 0,
-  `tfmovil1` char(1) NOT NULL DEFAULT '',
-  `ultasigna` varchar(15) DEFAULT NULL,
-  `ultcurso` varchar(4) DEFAULT NULL,
-  `ultgrupo` varchar(4) DEFAULT NULL,
-  `dateformat` varchar(10) NOT NULL DEFAULT '%d/%m/%Y',
-  `confoto` int(1) NOT NULL DEFAULT 1,
-  `callto` varchar(50) NOT NULL DEFAULT '',
-  `callto1` int(1) NOT NULL DEFAULT 0,
-  `perm` int(1) DEFAULT NULL,
-  `numvisitas` int(10) NOT NULL DEFAULT 0,
-  `menugen` int(1) NOT NULL DEFAULT 1,
-  `menuasi` int(1) NOT NULL DEFAULT 1,
-  `menupers` int(1) NOT NULL DEFAULT 1,
-  `menuon` int(1) NOT NULL DEFAULT 1,
-  `vozi` varchar(255) NOT NULL DEFAULT '',
-  `voz` varchar(255) NOT NULL DEFAULT '',
-  `estado` int(1) NOT NULL DEFAULT 0,
-  `menus` varchar(6) NOT NULL DEFAULT '',
-  `calc` longtext NOT NULL,
-  `menu` int(1) NOT NULL DEFAULT 0,
-  `tokbox` mediumtext NOT NULL,
-  `autonoti` int(1) NOT NULL DEFAULT 0,
-  `autocomen` int(1) NOT NULL DEFAULT 0,
-  `fechabaja` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `codigo1` longtext NOT NULL,
-  `codigo2` longtext NOT NULL,
-  `codigo3` longtext NOT NULL,
-  `codigo4` longtext NOT NULL,
-  `curriculum` varchar(255) NOT NULL,
-  `menusimple` varchar(1) NOT NULL,
-  `priventwit` int(1) NOT NULL,
-  `espeak` varchar(255) NOT NULL,
-  `recordar` longtext NOT NULL,
-  `otrospics` longtext NOT NULL,
-  `otrosvideos` longtext NOT NULL,
-  `geo` varchar(255) NOT NULL,
-  `colores` varchar(255) NOT NULL,
-  `hsmremind` datetime NOT NULL,
-  `mesiento` varchar(20) NOT NULL,
-  `estoy` varchar(40) NOT NULL,
-  `pacadem` text DEFAULT NULL,
-  `mensaje` varchar(255) NOT NULL,
-  `despacho` varchar(50) NOT NULL,
-  `telefono` varchar(15) NOT NULL,
-  `profpanel` int(1) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Volcado de datos para la tabla `usuarios`
---
-
-INSERT INTO `usuarios` (`id`, `tipo`, `privacidad`, `usuario`, `password`, `passwordinicial`, `passwordinicial_borrar`, `ipalta`, `mail`, `alumnon`, `alumnoa`, `ppersonal`, `ocupacion`, `titul`, `universi`, `convocatoria`, `sexo`, `fnaci`, `pareja`, `interesante`, `wow`, `amistad`, `competencias`, `mas`, `fecha`, `numvinc`, `coment`, `numvincvot`, `numvotrec`, `nota`, `desvtip`, `ip`, `fechaalta`, `fechalogin`, `tultimo`, `tacumulado`, `recarga`, `autorizado`, `texto`, `foto`, `video`, `video1`, `msagent`, `rooms`, `iconos`, `fondo`, `reg_time`, `dni`, `pais`, `provincia`, `direccion`, `codpos`, `localidad`, `saludo0`, `saludo1`, `buscar`, `rotos`, `tfmovil`, `tfmovil1`, `ultasigna`, `ultcurso`, `ultgrupo`, `dateformat`, `confoto`, `callto`, `callto1`, `perm`, `numvisitas`, `menugen`, `menuasi`, `menupers`, `menuon`, `vozi`, `voz`, `estado`, `menus`, `calc`, `menu`, `tokbox`, `autonoti`, `autocomen`, `fechabaja`, `codigo1`, `codigo2`, `codigo3`, `codigo4`, `curriculum`, `menusimple`, `priventwit`, `espeak`, `recordar`, `otrospics`, `otrosvideos`, `geo`, `colores`, `hsmremind`, `mesiento`, `estoy`, `pacadem`, `mensaje`, `despacho`, `telefono`, `profpanel`) VALUES
-(1, 'P', 0, 'agrandio', 'xxxxx', '', '', '', '1@gmail.com', 'Antonio', 'Torrefacto Morales', '', 'Profesor', 'Doctor', '', '', 'h', '1959-02-07', 's', 'Desde joven me interesó el esoterismo, considerado como una especie de \'\'sabiduría eterna\'\' que describe la realidad oculta tras la percepción corriente. La mayoría de mis orientaciones en docencia e investigación tienen este marco conceptual como trasfondo. Llegué a ello estudiando primero astrología y cosas de OVNIS y, la verdad, he dedicado y sigo dedicando, mucho tiempo a su estudio. En pocas palabras, todo es un universo vibratorio y armónico, matemáticamente caótico, la materia y la muerte son ilusiones, el miedo y las creencias son las semillas de la corrupción. Y, aunque las religiones la han cagado con estas dos cosas, hablaban de una realidad que siempre ha estado ahí, dentro y fuera de uno mismo.', 'Sin darme cuenta, siempre voy por todas partes cantando. Mis compas de Universidad me dicen que saben que estoy porque me oyen cantar por los pasillos. El lenguaje más perfecto del universo es la música, me enferman los que desafinan en los karaokes. A los 15 años quería ser cantante. Daba recitales en muchos sitios y, acompañándome con una guitarra, cantaba a mi favorito Bob Dylan, a Leonard Cohen y a Neil Young. Hasta compuse 10 o 12 canciones propias. Hoy, como un alumno me dijo: \'\'iba para cantante y me quedé en profesor\'\'. Ya sólo canto en los karaokes snifff ¡¡triste vida!!  Si queréis saber más sobre mi, visitad mi página personal en www.antoniograndio.com', 's', 'Informática, TICC\'s, Esoterismo, Autorrealización, Espiritualidad', 'Me apasionan las tecnologías de la información, conocimiento y comunicación aplicadas a las organizaciones y a la interacción humana. Creo que \r\nentramos en un mundo virtual y que es interesante acelerar la entrada en \r\nél.', '2025-07-16 11:50:51', 0, 0, 0, 0, 0.00, 0.00, '::1', '0000-00-00', '2025-07-16 11:46:21', 7470, 30039663, 0, 10, '', 'agrandio.jpg', '', 'http://www.youtube.com/v/Kh2CXrqaIkU', 'merlin', '', 'nuvola', '#ffffcc', 1083260897, '18916345H', 'España', 'Castellón', '', '12000', 'Castellón', '¡Hola Antonio! ¡Ya está aquí tu genio para currar para ti! ¡dueño mío! Es que eres mi humano preferido. Estaba durmiendo dentro de la lámpara pero si me llamas, aquí estoy.', 'Adios Antonio, hasta pronto. Me voy a dormir dentro de la lámpara otra vez. Te echaré de menos.', 'motivación', 0, 111111111, '0', 'RL0945', '2020', 'A', '%d/%m/%Y', 0, 'agrandio1', 1, 5, 9980, 1, 1, 1, 1, '', '', 1, '121111', '', 1, '<object type=\"application/x-shockwave-flash\" data=\"http://www.tokbox.com/f/6xrZEepwNd\" width=\"428\" height=\"207\"><param name=\"movie\" value=\"http://www.tokbox.com/f/6xrZEepwNd\"></param></object><div style=\"text-align: center;\">Get your own TokBox at <a href=\"http://tokbox.com/?e=\" target=\"_blank\">www.tokbox.com</a>.</div><img style=\"visibility:hidden;width:0px;height:0px;\" border=0 width=0 height=0 src=\"http://counters.gigya.com/wildfire/CIMP/Jmx0PTExOTA1NjYwNjgxNjAmcHQ9MTE5MDU2NjA3MTA0NCZwPTEzODUxJmQ9Jm49.jpg\" />', 1, 1, '0000-00-00 00:00:00', '<object classid=\"clsid:d27cdb6e-ae6d-11cf-96b8-444553540000\" width=\"480\" height=\"296\" id=\"utv20604\"><param name=\"flashvars\" value=\"autoplay=false&brand=embed&cid=9399288&v3=1\"/><param name=\"allowfullscreen\" value=\"true\"/><param name=\"allowscriptaccess\" value=\"always\"/><param name=\"movie\" value=\"http://www.ustream.tv/flash/viewer.swf\"/><embed flashvars=\"autoplay=false&brand=embed&cid=9399288&v3=1\" width=\"480\" height=\"296\" allowfullscreen=\"true\" allowscriptaccess=\"always\" id=\"utv20604\" name=\"utv_n_481114\" src=\"http://www.ustream.tv/flash/viewer.swf\" type=\"application/x-shockwave-flash\" /></object><br /><a href=\"http://www.ustream.tv/\" style=\"padding: 2px 0px 4px; width: 400px; background: #ffffff; display: block; color: #000000; font-weight: normal; font-size: 10px; text-decoration: underline; text-align: center;\" target=\"_blank\">Free live streaming by Ustream</a></p> <iframe width=\"468\" scrolling=\"no\" height=\"586\" frameborder=\"0\" style=\"border: 0px none transparent;\" src=\"http://www.ustream.tv/socialstream/9399288\"></iframe>', '<script src=\"http://widgets.twimg.com/j/2/widget.js\"></script>\r\n<script>\r\nnew TWTR.Widget({\r\n  version: 2,\r\n  type: \'profile\',\r\n  rpp: 4,\r\n  interval: 6000,\r\n  width: \'auto\',\r\n  height: 300,\r\n  theme: {\r\n    shell: {\r\n      background: \'#333333\',\r\n      color: \'#faf8dc\'\r\n    },\r\n    tweets: {\r\n      background: \'#000000\',\r\n      color: \'#e6fae9\',\r\n      links: \'#4aed05\'\r\n    }\r\n  },\r\n  features: {\r\n    scrollbar: true,\r\n    loop: false,\r\n    live: true,\r\n    hashtags: true,\r\n    timestamp: true,\r\n    avatars: false,\r\n    behavior: \'all\'\r\n  }\r\n}).render().setUser(\'agrandio\').start();\r\n</script>', '<!-- ++Begin Video Bar Wizard Generated Code++ -->\r\n  <!--\r\n  // Created with a Google AJAX Search Wizard\r\n  // http://code.google.com/apis/ajaxsearch/wizards.html\r\n  -->\r\n\r\n  <!--\r\n  // The Following div element will end up holding the actual videobar.\r\n  // You can place this anywhere on your page.\r\n  -->\r\n  <div id=\"videoBar-bar\">\r\n    <span style=\"color:#676767;font-size:11px;margin:10px;padding:4px;\">Loading...</span>\r\n  </div>\r\n\r\n  <!-- Ajax Search Api and Stylesheet\r\n  // Note: If you are already using the AJAX Search API, then do not include it\r\n  //       or its stylesheet again\r\n  -->\r\n  <script src=\"http://www.google.com/uds/api?file=uds.js&v=1.0&source=uds-vbw\"\r\n    type=\"text/javascript\"></script>\r\n  <style type=\"text/css\">\r\n    @import url(\"http://www.google.com/uds/css/gsearch.css\");\r\n  </style>\r\n\r\n  <!-- Video Bar Code and Stylesheet -->\r\n  <script type=\"text/javascript\">\r\n    window._uds_vbw_donotrepair = true;\r\n  </script>\r\n  <script src=\"http://www.google.com/uds/solutions/videobar/gsvideobar.js?mode=new\"\r\n    type=\"text/javascript\"></script>\r\n  <style type=\"text/css\">\r\n    @import url(\"http://www.google.com/uds/solutions/videobar/gsvideobar.css\");\r\n  </style>\r\n\r\n  <style type=\"text/css\">\r\n    .playerInnerBox_gsvb .player_gsvb {\r\n      width : 320px;\r\n      height : 260px;\r\n    }\r\n  </style>\r\n  <script type=\"text/javascript\">\r\n    function LoadVideoBar() {\r\n\r\n    var videoBar;\r\n    var options = {\r\n        largeResultSet : !false,\r\n        horizontal : false,\r\n        autoExecuteList : {\r\n          cycleTime : GSvideoBar.CYCLE_TIME_MEDIUM,\r\n          cycleMode : GSvideoBar.CYCLE_MODE_LINEAR,\r\n          executeList : [\"ytchannel:agrandio3\"]\r\n        }\r\n      }\r\n\r\n    videoBar = new GSvideoBar(document.getElementById(\"videoBar-bar\"),\r\n                              GSvideoBar.PLAYER_ROOT_FLOATING,\r\n                              options);\r\n    }\r\n    // arrange for this function to be called during body.onload\r\n    // event processing\r\n    GSearch.setOnLoadCallback(LoadVideoBar);\r\n  </script>\r\n<!-- ++End Video Bar Wizard Generated Code++ -->', '<script type=\"text/javascript\" src=\"http://feedjit.com/serve/?vv=639&tft=3&dd=0&wid=6ce1919ea715581c&pid=0&proid=0&bc=FFFFFF&tc=000000&brd1=012B6B&lnk=135D9E&hc=FFFFFF&hfc=2853A8&btn=C99700&ww=200&went=10\"></script><noscript><a href=\"http://feedjit.com/\">Feedjit Live Blog Stats</a></noscript>', '', '', 0, '', '*9af24f4f7455b64f658c1ed9b9935672', '', '', '39.9777828*-0.0424934', '#b7b75e*#ffffcc*#212121*#212121*#727272*#ffffcc*#825b4c*#da5a24*#727272*#825b4c*#ffffff*#ae8171*#825b4c*#e0d8d5*#f1edec*#ffffff', '0000-00-00 00:00:00', 'smile', '', 'https://www.uji.es/departaments/emp/base/estructura/personal?p_departamento=101&p_profesor=59628', 'Director del Departamento', 'JC1010DD 8539', '', 1);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usuasi`
---
-
-CREATE TABLE `usuasi` (
-  `id` int(10) NOT NULL DEFAULT 0,
-  `asigna` varchar(100) NOT NULL DEFAULT '0',
-  `auto` int(1) NOT NULL DEFAULT 0,
-  `numvinc` int(5) DEFAULT NULL,
-  `numvotrec` int(5) NOT NULL DEFAULT 0,
-  `nota` decimal(4,2) NOT NULL DEFAULT 0.00,
-  `desvtip` decimal(4,2) NOT NULL DEFAULT 0.00,
-  `rotos` int(10) NOT NULL DEFAULT 0,
-  `anonota` int(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `vconcepto`
---
-
-CREATE TABLE `vconcepto` (
-  `nconc` int(10) NOT NULL,
-  `concepto` varchar(255) NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `vinchs2`
---
-
-CREATE TABLE `vinchs2` (
-  `id` int(10) NOT NULL DEFAULT 0,
-  `usu_id` int(10) NOT NULL DEFAULT 0,
-  `comentario` longtext NOT NULL,
-  `fecha` datetime NOT NULL,
-  `oculto` int(1) NOT NULL,
-  `rowid` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `vinctempo`
---
-
-CREATE TABLE `vinctempo` (
-  `usuid` int(10) NOT NULL,
-  `vinc` int(10) NOT NULL,
-  `asigna` varchar(15) NOT NULL,
-  `fecha` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `vinculos`
---
-
-CREATE TABLE `vinculos` (
-  `id` int(10) NOT NULL,
-  `usu_id` int(10) NOT NULL DEFAULT 0,
-  `area` varchar(50) NOT NULL DEFAULT '',
-  `titulo` varchar(120) NOT NULL DEFAULT '',
-  `url` varchar(255) NOT NULL DEFAULT '',
-  `url_local` varchar(255) NOT NULL DEFAULT '',
-  `claves` varchar(255) NOT NULL DEFAULT '',
-  `fecha` varchar(14) DEFAULT NULL,
-  `fechacrea` varchar(14) NOT NULL DEFAULT '',
-  `resumen` varchar(255) NOT NULL DEFAULT '',
-  `amplia` longtext DEFAULT NULL,
-  `desvtip` decimal(5,2) DEFAULT 0.00,
-  `nota` decimal(4,2) DEFAULT 0.00,
-  `numvotos` int(5) DEFAULT 0,
-  `clicks` int(5) NOT NULL DEFAULT 0,
-  `roto` char(1) NOT NULL DEFAULT '',
-  `idioma` char(1) NOT NULL DEFAULT '',
-  `idcat` int(10) NOT NULL DEFAULT 0,
-  `gc0` char(1) NOT NULL DEFAULT '',
-  `gc1` char(1) NOT NULL DEFAULT '',
-  `gc2` char(1) NOT NULL DEFAULT '',
-  `gc3` char(1) NOT NULL DEFAULT '',
-  `gc4` char(1) NOT NULL DEFAULT '',
-  `curso` varchar(4) NOT NULL DEFAULT '',
-  `grupo` varchar(1) NOT NULL DEFAULT '',
-  `dirimagen` varchar(255) NOT NULL,
-  `sologrupotrab` int(1) NOT NULL,
-  `engrupotrab` int(10) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `votos`
---
-
-CREATE TABLE `votos` (
-  `vinculo_id` int(10) NOT NULL DEFAULT 0,
-  `usu_id` int(10) NOT NULL DEFAULT 0,
-  `votos` int(2) NOT NULL DEFAULT 0,
-  `rigor` int(2) NOT NULL DEFAULT 0,
-  `metodologia` int(2) NOT NULL DEFAULT 0,
-  `contenido` int(2) NOT NULL DEFAULT 0,
-  `originalidad` int(2) NOT NULL DEFAULT 0,
-  `utilidad` int(2) NOT NULL DEFAULT 0,
-  `global` int(2) NOT NULL DEFAULT 0
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Índices para tablas volcadas
---
-
---
--- Indices de la tabla `alumasiano`
---
-ALTER TABLE `alumasiano`
-  ADD PRIMARY KEY (`id`,`asigna`,`curso`),
-  ADD KEY `id` (`id`),
-  ADD KEY `cursoasignagrupo` (`curso`,`asigna`,`grupo`);
-
---
--- Indices de la tabla `asignatprof`
---
-ALTER TABLE `asignatprof`
-  ADD PRIMARY KEY (`curso`,`asigna`,`grupo`,`usuid`),
-  ADD UNIQUE KEY `id` (`id`),
-  ADD KEY `cursoareausuid` (`curso`,`area`,`usuid`),
-  ADD KEY `cursoasignaarea` (`curso`,`asigna`,`area`),
-  ADD KEY `cursoasignagrupo` (`curso`,`asigna`,`grupo`),
-  ADD KEY `usuid` (`usuid`),
-  ADD KEY `asigna` (`asigna`),
-  ADD KEY `grupo` (`grupo`);
-
---
--- Indices de la tabla `asistencia`
---
-ALTER TABLE `asistencia`
-  ADD PRIMARY KEY (`usuid`,`asigna`,`curso`,`grupo`,`fecha`);
-
---
--- Indices de la tabla `bancot1`
---
-ALTER TABLE `bancot1`
-  ADD PRIMARY KEY (`bancoid`);
-
---
--- Indices de la tabla `bancot2`
---
-ALTER TABLE `bancot2`
-  ADD KEY `bancoid` (`bancoid`);
-
---
--- Indices de la tabla `boletin`
---
-ALTER TABLE `boletin`
-  ADD UNIQUE KEY `id_2` (`id`),
-  ADD KEY `id` (`id`);
-
---
--- Indices de la tabla `b_autores`
---
-ALTER TABLE `b_autores`
-  ADD PRIMARY KEY (`cod`),
-  ADD UNIQUE KEY `autttores_idx1` (`cod`);
-
---
--- Indices de la tabla `b_editoriales`
---
-ALTER TABLE `b_editoriales`
-  ADD PRIMARY KEY (`cod`),
-  ADD UNIQUE KEY `cod` (`cod`);
-
---
--- Indices de la tabla `b_material`
---
-ALTER TABLE `b_material`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `b_submaterial`
---
-ALTER TABLE `b_submaterial`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `carpprofcoment`
---
-ALTER TABLE `carpprofcoment`
-  ADD UNIQUE KEY `id` (`id`);
-
---
--- Indices de la tabla `carpprofregactivi`
---
-ALTER TABLE `carpprofregactivi`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `chat`
---
-ALTER TABLE `chat`
-  ADD PRIMARY KEY (`usuid`,`asigna`);
-
---
--- Indices de la tabla `chatlista`
---
-ALTER TABLE `chatlista`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `clasesgrab`
---
-ALTER TABLE `clasesgrab`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `autor` (`autor`);
-
---
--- Indices de la tabla `clientes`
---
-ALTER TABLE `clientes`
-  ADD UNIQUE KEY `dni` (`dni`);
-
---
--- Indices de la tabla `control`
---
-ALTER TABLE `control`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `convenios`
---
-ALTER TABLE `convenios`
-  ADD PRIMARY KEY (`n`),
-  ADD KEY `entidad` (`entidad`);
-
---
--- Indices de la tabla `conventid`
---
-ALTER TABLE `conventid`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `convsolicitudes`
---
-ALTER TABLE `convsolicitudes`
-  ADD PRIMARY KEY (`convenio`,`alumno`),
-  ADD KEY `alumno` (`alumno`);
-
---
--- Indices de la tabla `convtitul`
---
-ALTER TABLE `convtitul`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `cuentas`
---
-ALTER TABLE `cuentas`
-  ADD PRIMARY KEY (`row_id`),
-  ADD UNIQUE KEY `cuenta` (`cuenta`);
-
---
--- Indices de la tabla `cuentas4`
---
-ALTER TABLE `cuentas4`
-  ADD PRIMARY KEY (`row_id`),
-  ADD UNIQUE KEY `cuenta` (`cuenta`);
-
---
--- Indices de la tabla `cuentas5`
---
-ALTER TABLE `cuentas5`
-  ADD PRIMARY KEY (`row_id`),
-  ADD UNIQUE KEY `cuenta` (`cuenta`);
-
---
--- Indices de la tabla `cursasigru`
---
-ALTER TABLE `cursasigru`
-  ADD PRIMARY KEY (`curso`,`asigna`,`grupo`),
-  ADD KEY `asigna` (`asigna`),
-  ADD KEY `curso` (`curso`),
-  ADD KEY `grupo` (`grupo`);
-
---
--- Indices de la tabla `cursoareagrupoa`
---
-ALTER TABLE `cursoareagrupoa`
-  ADD PRIMARY KEY (`curso`,`area`,`grupoa`),
-  ADD KEY `area` (`area`),
-  ADD KEY `respons` (`respons`);
-
---
--- Indices de la tabla `enviospor`
---
-ALTER TABLE `enviospor`
-  ADD PRIMARY KEY (`n`),
-  ADD UNIQUE KEY `n` (`n`);
-
---
--- Indices de la tabla `ex_aulas`
---
-ALTER TABLE `ex_aulas`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `ex_examen`
---
-ALTER TABLE `ex_examen`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `asigna` (`asigna`,`curso`,`grupo`,`conv`);
-
---
--- Indices de la tabla `ex_prof`
---
-ALTER TABLE `ex_prof`
-  ADD PRIMARY KEY (`codprof`,`examen`);
-
---
--- Indices de la tabla `ex_tot`
---
-ALTER TABLE `ex_tot`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `factemi`
---
-ALTER TABLE `factemi`
-  ADD UNIQUE KEY `n_` (`n_`);
-
---
--- Indices de la tabla `factrec`
---
-ALTER TABLE `factrec`
-  ADD PRIMARY KEY (`row_id`);
-
---
--- Indices de la tabla `faq`
---
-ALTER TABLE `faq`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `fichaactualiz`
---
-ALTER TABLE `fichaactualiz`
-  ADD PRIMARY KEY (`usuid`);
-
---
--- Indices de la tabla `fichaanotaci`
---
-ALTER TABLE `fichaanotaci`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `foro`
---
-ALTER TABLE `foro`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `titulaci` (`titulaci`);
-
---
--- Indices de la tabla `forocategorias`
---
-ALTER TABLE `forocategorias`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `tit` (`tit`,`asigna`,`palabra`);
-
---
--- Indices de la tabla `forogrupos`
---
-ALTER TABLE `forogrupos`
-  ADD UNIQUE KEY `id_2` (`id`),
-  ADD KEY `id` (`id`);
-
---
--- Indices de la tabla `gc1`
---
-ALTER TABLE `gc1`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `grabaciones`
---
-ALTER TABLE `grabaciones`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id` (`id`);
-
---
--- Indices de la tabla `grupos`
---
-ALTER TABLE `grupos`
-  ADD UNIQUE KEY `grupo` (`grupo`),
-  ADD UNIQUE KEY `id` (`id`);
-
---
--- Indices de la tabla `gruposexpo`
---
-ALTER TABLE `gruposexpo`
-  ADD PRIMARY KEY (`row_id`);
-
---
--- Indices de la tabla `gruposexpotit`
---
-ALTER TABLE `gruposexpotit`
-  ADD PRIMARY KEY (`row_id`);
-
---
--- Indices de la tabla `gruposusu`
---
-ALTER TABLE `gruposusu`
-  ADD PRIMARY KEY (`grupo_id`,`usu_id`);
-
---
--- Indices de la tabla `idioma`
---
-ALTER TABLE `idioma`
-  ADD PRIMARY KEY (`m`);
-
---
--- Indices de la tabla `invent`
---
-ALTER TABLE `invent`
-  ADD PRIMARY KEY (`row_id`);
-
---
--- Indices de la tabla `iva`
---
-ALTER TABLE `iva`
-  ADD PRIMARY KEY (`n`),
-  ADD UNIQUE KEY `iva` (`iva`);
-
---
--- Indices de la tabla `mailrec`
---
-ALTER TABLE `mailrec`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `mandoadist`
---
-ALTER TABLE `mandoadist`
-  ADD PRIMARY KEY (`asigna`,`curso`,`grupo`,`usuid`),
-  ADD KEY `click` (`click`);
-
---
--- Indices de la tabla `maquinas`
---
-ALTER TABLE `maquinas`
-  ADD KEY `id` (`id`);
-
---
--- Indices de la tabla `merlinhabla`
---
-ALTER TABLE `merlinhabla`
-  ADD UNIQUE KEY `frase` (`frase`,`usuid`);
-
---
--- Indices de la tabla `message`
---
-ALTER TABLE `message`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id` (`id`);
-
---
--- Indices de la tabla `message_usus`
---
-ALTER TABLE `message_usus`
-  ADD PRIMARY KEY (`usuid`,`parausuid`);
-
---
--- Indices de la tabla `message_histo`
---
-ALTER TABLE `message_histo`
-  ADD PRIMARY KEY (`usuid`,`parausuid`);
-
---
--- Indices de la tabla `noticias`
---
-ALTER TABLE `noticias`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `podareagruposa`
---
-ALTER TABLE `podareagruposa`
-  ADD PRIMARY KEY (`area`,`cod`);
-
---
--- Indices de la tabla `podareas`
---
-ALTER TABLE `podareas`
-  ADD PRIMARY KEY (`codarea`);
-
---
--- Indices de la tabla `podasignaturas`
---
-ALTER TABLE `podasignaturas`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `podcargos`
---
-ALTER TABLE `podcargos`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `podcursoareagruposa`
---
-ALTER TABLE `podcursoareagruposa`
-  ADD PRIMARY KEY (`curso`,`area`,`cod`),
-  ADD KEY `areacod` (`area`,`cod`),
-  ADD KEY `cod` (`cod`);
-
---
--- Indices de la tabla `podcursoasigna`
---
-ALTER TABLE `podcursoasigna`
-  ADD PRIMARY KEY (`curso`,`asigna`),
-  ADD KEY `asigna` (`asigna`);
-
---
--- Indices de la tabla `podcursoasignaarea`
---
-ALTER TABLE `podcursoasignaarea`
-  ADD PRIMARY KEY (`curso`,`asigna`,`area`),
-  ADD KEY `area` (`area`),
-  ADD KEY `asigna` (`asigna`);
-
---
--- Indices de la tabla `podcursoasignatit`
---
-ALTER TABLE `podcursoasignatit`
-  ADD PRIMARY KEY (`curso`,`asigna`,`tit`),
-  ADD KEY `tit` (`tit`),
-  ADD KEY `asigna` (`asigna`);
-
---
--- Indices de la tabla `podcursocargos`
---
-ALTER TABLE `podcursocargos`
-  ADD PRIMARY KEY (`curso`,`codcargo`),
-  ADD KEY `codcargo` (`codcargo`);
-
---
--- Indices de la tabla `podcursofigura`
---
-ALTER TABLE `podcursofigura`
-  ADD PRIMARY KEY (`curso`,`codfigura`),
-  ADD KEY `codfigura` (`codfigura`);
-
---
--- Indices de la tabla `podfiguras`
---
-ALTER TABLE `podfiguras`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `podpaneles`
---
-ALTER TABLE `podpaneles`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `podtitulacion`
---
-ALTER TABLE `podtitulacion`
-  ADD PRIMARY KEY (`cod`);
-
---
--- Indices de la tabla `pracenti`
---
-ALTER TABLE `pracenti`
-  ADD PRIMARY KEY (`n`);
-
---
--- Indices de la tabla `profcurareafigura`
---
-ALTER TABLE `profcurareafigura`
-  ADD PRIMARY KEY (`curso`,`profeid`),
-  ADD KEY `profeid` (`profeid`),
-  ADD KEY `cursofigura` (`curso`,`figura`),
-  ADD KEY `area` (`area`),
-  ADD KEY `cursoareaprofid` (`curso`,`area`,`profeid`);
-
---
--- Indices de la tabla `profecargos`
---
-ALTER TABLE `profecargos`
-  ADD PRIMARY KEY (`curso`,`profeid`,`cargo`),
-  ADD KEY `curso` (`curso`,`cargo`);
-
---
--- Indices de la tabla `recurgen`
---
-ALTER TABLE `recurgen`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `social`
---
-ALTER TABLE `social`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `usuid` (`usuid`,`tabla`,`relid`);
-
---
--- Indices de la tabla `socialmgnmg`
---
-ALTER TABLE `socialmgnmg`
-  ADD UNIQUE KEY `tabla` (`tabla`,`Id`,`usuid`);
-
---
--- Indices de la tabla `social_fotos`
---
-ALTER TABLE `social_fotos`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `social_textos`
---
-ALTER TABLE `social_textos`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `tareas`
---
-ALTER TABLE `tareas`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indices de la tabla `tempoestadis`
---
-ALTER TABLE `tempoestadis`
-  ADD UNIQUE KEY `id` (`id`,`asigna`,`curso`,`grupo`);
-
---
--- Indices de la tabla `titcuradmi`
---
-ALTER TABLE `titcuradmi`
-  ADD PRIMARY KEY (`titulaci`,`curso`,`usuid`),
-  ADD KEY `usuid` (`usuid`);
-
---
--- Indices de la tabla `usosistema`
---
-ALTER TABLE `usosistema`
-  ADD PRIMARY KEY (`rowid`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `mail` (`mail`),
-  ADD UNIQUE KEY `usuario` (`usuario`);
-
---
--- Indices de la tabla `usuasi`
---
-ALTER TABLE `usuasi`
-  ADD PRIMARY KEY (`id`,`asigna`),
-  ADD KEY `usuasi_ibfk_2` (`asigna`);
-
---
--- Indices de la tabla `vconcepto`
---
-ALTER TABLE `vconcepto`
-  ADD PRIMARY KEY (`nconc`);
-
---
--- Indices de la tabla `vinchs2`
---
-ALTER TABLE `vinchs2`
-  ADD PRIMARY KEY (`rowid`);
-ALTER TABLE `vinchs2` ADD FULLTEXT KEY `comentario` (`comentario`);
-
---
--- Indices de la tabla `vinculos`
---
-ALTER TABLE `vinculos`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `url` (`url`);
-ALTER TABLE `vinculos` ADD FULLTEXT KEY `area` (`area`,`titulo`,`url`,`claves`,`resumen`,`amplia`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
---
--- AUTO_INCREMENT de la tabla `asignatprof`
---
-ALTER TABLE `asignatprof`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `bancot1`
---
-ALTER TABLE `bancot1`
-  MODIFY `bancoid` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `boletin`
---
-ALTER TABLE `boletin`
-  MODIFY `id` int(4) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `b_autores`
---
-ALTER TABLE `b_autores`
-  MODIFY `cod` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `b_editoriales`
---
-ALTER TABLE `b_editoriales`
-  MODIFY `cod` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `b_material`
---
-ALTER TABLE `b_material`
-  MODIFY `cod` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `b_submaterial`
---
-ALTER TABLE `b_submaterial`
-  MODIFY `cod` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `carpprofcoment`
---
-ALTER TABLE `carpprofcoment`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `carpprofregactivi`
---
-ALTER TABLE `carpprofregactivi`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `chatlista`
---
-ALTER TABLE `chatlista`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `clasesgrab`
---
-ALTER TABLE `clasesgrab`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `control`
---
-ALTER TABLE `control`
-  MODIFY `id` int(20) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `convenios`
---
-ALTER TABLE `convenios`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `conventid`
---
-ALTER TABLE `conventid`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `convtitul`
---
-ALTER TABLE `convtitul`
-  MODIFY `n` int(3) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `cuentas`
---
-ALTER TABLE `cuentas`
-  MODIFY `row_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `cuentas4`
---
-ALTER TABLE `cuentas4`
-  MODIFY `row_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `cuentas5`
---
-ALTER TABLE `cuentas5`
-  MODIFY `row_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `enviospor`
---
-ALTER TABLE `enviospor`
-  MODIFY `n` int(15) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `ex_aulas`
---
-ALTER TABLE `ex_aulas`
-  MODIFY `cod` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `ex_examen`
---
-ALTER TABLE `ex_examen`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `factrec`
---
-ALTER TABLE `factrec`
-  MODIFY `row_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `faq`
---
-ALTER TABLE `faq`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `fichaanotaci`
---
-ALTER TABLE `fichaanotaci`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `foro`
---
-ALTER TABLE `foro`
-  MODIFY `id` int(5) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `forocategorias`
---
-ALTER TABLE `forocategorias`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `forogrupos`
---
-ALTER TABLE `forogrupos`
-  MODIFY `id` int(5) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `gc1`
---
-ALTER TABLE `gc1`
-  MODIFY `n` int(2) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `grabaciones`
---
-ALTER TABLE `grabaciones`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `grupos`
---
-ALTER TABLE `grupos`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `gruposexpo`
---
-ALTER TABLE `gruposexpo`
-  MODIFY `row_id` int(15) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `gruposexpotit`
---
-ALTER TABLE `gruposexpotit`
-  MODIFY `row_id` int(15) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `invent`
---
-ALTER TABLE `invent`
-  MODIFY `row_id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `iva`
---
-ALTER TABLE `iva`
-  MODIFY `n` int(3) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `mailrec`
---
-ALTER TABLE `mailrec`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `maquinas`
---
-ALTER TABLE `maquinas`
-  MODIFY `id` int(5) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `message`
---
-ALTER TABLE `message`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `noticias`
---
-ALTER TABLE `noticias`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `podpaneles`
---
-ALTER TABLE `podpaneles`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `pracenti`
---
-ALTER TABLE `pracenti`
-  MODIFY `n` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `recurgen`
---
-ALTER TABLE `recurgen`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `social`
---
-ALTER TABLE `social`
-  MODIFY `id` int(20) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `social_fotos`
---
-ALTER TABLE `social_fotos`
-  MODIFY `id` int(20) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `social_textos`
---
-ALTER TABLE `social_textos`
-  MODIFY `id` int(20) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `tareas`
---
-ALTER TABLE `tareas`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `usosistema`
---
-ALTER TABLE `usosistema`
-  MODIFY `rowid` int(15) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `vconcepto`
---
-ALTER TABLE `vconcepto`
-  MODIFY `nconc` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `vinchs2`
---
-ALTER TABLE `vinchs2`
-  MODIFY `rowid` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `vinculos`
---
-ALTER TABLE `vinculos`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- Restricciones para tablas volcadas
---
-
---
--- Filtros para la tabla `asignatprof`
---
-ALTER TABLE `asignatprof`
-  ADD CONSTRAINT `asignatprof_ibfk_3` FOREIGN KEY (`usuid`) REFERENCES `usuarios` (`id`);
-
---
--- Filtros para la tabla `bancot2`
---
-ALTER TABLE `bancot2`
-  ADD CONSTRAINT `bancot2_ibfk_1` FOREIGN KEY (`bancoid`) REFERENCES `bancot1` (`bancoid`);
-
---
--- Filtros para la tabla `podcursoareagruposa`
---
-ALTER TABLE `podcursoareagruposa`
-  ADD CONSTRAINT `podcursoareagruposa_ibfk_1` FOREIGN KEY (`curso`) REFERENCES `podcursoasigna` (`curso`),
-  ADD CONSTRAINT `podcursoareagruposa_ibfk_2` FOREIGN KEY (`area`) REFERENCES `podareas` (`codarea`),
-  ADD CONSTRAINT `podcursoareagruposa_ibfk_3` FOREIGN KEY (`cod`) REFERENCES `podcursoasigna` (`asigna`);
-
---
--- Filtros para la tabla `podcursoasigna`
---
-ALTER TABLE `podcursoasigna`
-  ADD CONSTRAINT `podcursoasigna_ibfk_1` FOREIGN KEY (`asigna`) REFERENCES `podasignaturas` (`cod`);
-
---
--- Filtros para la tabla `podcursoasignaarea`
---
-ALTER TABLE `podcursoasignaarea`
-  ADD CONSTRAINT `podcursoasignaarea_ibfk_3` FOREIGN KEY (`area`) REFERENCES `podareas` (`codarea`);
-
---
--- Filtros para la tabla `podcursoasignatit`
---
-ALTER TABLE `podcursoasignatit`
-  ADD CONSTRAINT `podcursoasignatit_ibfk_3` FOREIGN KEY (`tit`) REFERENCES `podtitulacion` (`cod`);
-
---
--- Filtros para la tabla `podcursocargos`
---
-ALTER TABLE `podcursocargos`
-  ADD CONSTRAINT `podcursocargos_ibfk_1` FOREIGN KEY (`codcargo`) REFERENCES `podcargos` (`cod`);
-
---
--- Filtros para la tabla `podcursofigura`
---
-ALTER TABLE `podcursofigura`
-  ADD CONSTRAINT `podcursofigura_ibfk_1` FOREIGN KEY (`codfigura`) REFERENCES `podfiguras` (`cod`);
-COMMIT;
-
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+
