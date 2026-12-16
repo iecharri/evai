@@ -2093,7 +2093,7 @@ INSERT INTO `idioma` (`m`, `c`, `v`, `i`) VALUES
 ('lanzar', 'Lanzar conferencia multimedia con', 'Lanzar conferencia multimedia con', 'Lanzar conferencia multimedia con'),
 ('netscape', 'Estás usando <span class=\'b\'>Netscape</span>, por lo que las opciones de audio/videoconferencia con este usuario no están activadas.', 'Estás usando <span class=\'b\'>Netscape</span>, por lo que las opciones de audio/videoconferencia con este usuario no están activadas.', 'Estás usando <span class=\'b\'>Netscape</span>, por lo que las opciones de audio/videoconferencia con este usuario no están activadas.'),
 ('nmpg', 'NetMeeting en la página', 'NetMeeting en la página', 'NetMeeting en la página'),
-('nolin', 'El usuario no está en línea y no se pude hacer videoconferencia.', 'El usuario no está en línea y no se pude hacer videoconferencia.', 'El usuario no está en línea y no se pude hacer videoconferencia.'),
+('nolin', 'El usuario no está en línea y no se puede hacer videoconferencia.', 'El usuario no está en línea y no se puede hacer videoconferencia.', 'El usuario no está en línea y no se puede hacer videoconferencia.'),
 ('sinpar', 'Sin pareja', 'Sense parella', 'Without boy/girlfriend'),
 ('nobusco', 'No busco nuevas amistades', 'No vull noves amistats', 'I\'m not looking for new friends'),
 ('carpvisi', 'Carpeta del usuario, visible sólo para profesores.', 'Carpeta del usuario, visible sólo para profesores.', 'User folder, only visible for teachers.'),
